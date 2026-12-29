@@ -1,0 +1,8 @@
+{
+  "description": "Nero Online: MMORPG 2.5D anime dark estilo Legend Online/Wartune — personagem refeito com acessório de skin (bandana ninja, chapéu pirata, coroa, chifres, visor mecha), 25 skins, 10 sylphs com asa/cabelo/ultimate próprios, 35 montarias (sapo invocado estilo Naruto, raposa de nove caudas, nuvem e espada voadoras, dragões, carros, T-rex, helicóptero, foguete), 8 armas e 8 armaduras por classe com forma própria (katana, foice, besta, garras, grimório), 6 asas equipáveis por classe (pena, morcego, cristal, fogo, raio, dourada) visíveis nas costas, cidade com pódios Top 1/2/3, Templo dos Heróis, batalha dinâmica com tiro certo por classe, QTE, combo, Auto rápido e progresso salvo.",
+  "entry": "client/dist/index.html",
+  "name": "Nero Online",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "nayton-modo-deus"
+}
