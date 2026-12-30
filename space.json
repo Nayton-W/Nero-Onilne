@@ -1,7 +1,7 @@
 {
-  "description": "Nero Online: MMORPG anime dark com caça dinâmica estilo Dungeon Hunter — ande pelos mapas das 8 regiões, encoste nos mobs e no chefão de cada região e lute no caminho, sem menu de dungeon, com drop de item 100% (chefão dropa lendário ou SSSS Supremo, auto-equipa se for melhor). Classes, skins, sylphs, montarias, asas, títulos, Tabuleiro estilo Ludo, Castelo de Magia (casas, Chapéu Seletor, feitiços, quadribol), moeda Neropod (NP), menu enxuto e Painel MOD do Nayton (desbloquear tudo, SSSS, NP infinito, nível máximo). Progresso salvo.",
+  "description": "God Nero 3D — universo original do Nayton: Cidade das Sombras andável, 12 portais, 6 arenas de batalha com bônus, 4 modos (Caçada, Horda em ondas, Pesadelo, Show de Estilo), chefões com padrões próprios (guarda, botes duplos, sopro, roubo de vida), hack and slash D→SSS com troca de arma, launcher/juggle, dash e ultimate Sombras, venham!. 43 equipamentos que mudam a forma do Nero 3D + conjuntos com bônus, classes, skins, Legião do Véu, guildas, Núcleo, drop 100%, NP e Painel MOD. Responsivo no celular, progresso salvo.",
   "entry": "client/dist/index.html",
-  "name": "Nero Online",
+  "name": "God Nero",
   "platformVersion": 33,
   "runtime": "typescript",
   "slug": "nayton-modo-deus"

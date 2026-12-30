@@ -85,7 +85,7 @@ const gameStateSchema = z.object({
   arenaPoints: z.number().int().min(0).max(10000000).default(1000),
   arenaWins: z.number().int().min(0).max(1000000).default(0),
   arenaLosses: z.number().int().min(0).max(1000000).default(0),
-  battleKind: z.enum(["mob", "worldboss", "arena", "dungeon", "catacombs", "campaign", "arena3"]).default("mob"),
+  battleKind: z.enum(["mob", "worldboss", "arena", "dungeon", "catacombs", "campaign", "arena3", "portal", "rankexam"]).default("mob"),
   rivalId: z.string().max(60).nullable().default(null),
   enemyName: z.string().max(80).default(""),
   enemyDamage: z.number().min(0).max(1000000).default(0),
@@ -149,6 +149,50 @@ const gameStateSchema = z.object({
     })
     .nullable()
     .default(null),
+  // --- Universo Caçador / Sistema (defaults preservam o progresso) ---
+  hunterRank: z.enum(["E", "D", "C", "B", "A", "S", "SS", "SSS", "MONARCA"]).default("E"),
+  allocStats: z
+    .object({
+      str: z.number().int().min(0).max(100000).default(0),
+      agi: z.number().int().min(0).max(100000).default(0),
+      vit: z.number().int().min(0).max(100000).default(0),
+      int: z.number().int().min(0).max(100000).default(0),
+      per: z.number().int().min(0).max(100000).default(0),
+    })
+    .default({ str: 0, agi: 0, vit: 0, int: 0, per: 0 }),
+  bonusStatPoints: z.number().int().min(0).max(100000).default(0),
+  shadows: z
+    .array(
+      z.object({
+        uid: z.string().max(80),
+        name: z.string().max(90),
+        mobId: z.string().max(60),
+        grade: z.string().max(40),
+        level: z.number().int().min(1).max(1000),
+        power: z.number().int().min(1).max(10000000),
+      }),
+    )
+    .max(60)
+    .default([]),
+  activeShadows: z.array(z.string().max(80)).max(3).default([]),
+  pendingExtraction: z
+    .object({
+      name: z.string().max(90),
+      mobId: z.string().max(60),
+      grade: z.string().max(40),
+      power: z.number().int().min(1).max(10000000),
+      attempts: z.number().int().min(0).max(9),
+    })
+    .nullable()
+    .default(null),
+  guildId: z.string().max(60).nullable().default(null),
+  guildPoints: z.number().int().min(0).max(100000000).default(0),
+  portalsCleared: z.array(z.string().max(60)).max(40).default([]),
+  portalWins: z.number().int().min(0).max(1000000).default(0),
+  portalId: z.string().max(60).nullable().default(null),
+  systemQuestDate: z.string().max(20).default(""),
+  systemQuestProgress: z.record(z.string().max(60), z.number().int().min(0).max(1000000)).default({}),
+  systemQuestClaimed: z.array(z.string().max(60)).max(50).default([]),
 });
 
 export type GameState = z.infer<typeof gameStateSchema>;

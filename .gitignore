@@ -31,3 +31,4 @@ blobs/
 .idea/
 audits/
 .harness/
+bun.lock
