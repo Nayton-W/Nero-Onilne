@@ -665,3 +665,30 @@ button:active { transform:scale(.97); }
 .fx-impact.fx-on-hero { left:28%; }
 .aim-line { left:30%; bottom:55.5%; width:38%; }
 .aim-reticle { left:71%; bottom:50%; }
+
+/* ---------- Tabuleiro do Nero (Ludo insano) ---------- */
+@keyframes dice-roll-kf {
+ 0% { transform: rotate(0deg) scale(1); }
+ 30% { transform: rotate(-14deg) scale(1.12); }
+ 60% { transform: rotate(12deg) scale(1.08); }
+ 100% { transform: rotate(0deg) scale(1); }
+}
+.dice-rolling { animation: dice-roll-kf 0.45s ease-in-out infinite; }
+@keyframes pawn-ready-kf {
+ 0%, 100% { transform: translate(-50%, -50%) scale(1); }
+ 50% { transform: translate(-50%, -62%) scale(1.18); }
+}
+.board-pawn-ready { animation: pawn-ready-kf 0.7s ease-in-out infinite; z-index: 20; }
+@media (prefers-reduced-motion: reduce) {
+ .dice-rolling, .board-pawn-ready { animation: none; }
+}
+
+/* ---------- Castelo de Magia: feitiços e pomo de ouro ---------- */
+@keyframes spell-flash-kf { 0%{opacity:0} 25%{opacity:1} 100%{opacity:0} }
+.spell-flash { animation: spell-flash-kf 1.1s ease-out forwards; }
+@keyframes snitch-wing-kf { 0%,100%{transform:rotate(24deg)} 50%{transform:rotate(-32deg)} }
+.snitch-wing { transform-origin: 100% 100%; animation: snitch-wing-kf 0.16s ease-in-out infinite; }
+.snitch-wing-r { transform-origin: 0% 100%; animation: snitch-wing-kf 0.16s ease-in-out infinite reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .spell-flash, .snitch-wing, .snitch-wing-r { animation: none; }
+}

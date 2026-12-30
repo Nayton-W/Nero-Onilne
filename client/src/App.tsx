@@ -8,12 +8,15 @@ import sylphPrateada from "./assets/sylph-prateada.webp";
 import reiDemonio from "./assets/rei-demonio.webp";
 import { FigureCanvas, type GearVisual, type Palette, type Pose } from "./anim";
 import { CityMap } from "./city";
+import { Tabuleiro } from "./tabuleiro";
+import { Castelo, SPELLS, houseOf, type CastleAward } from "./castelo";
+import { REGIONS, RegionMap, regionOf } from "./mundo";
 
 type GameState = NonNullable<ApiResponse<typeof api, "getGame">["state"]>;
 type ClassId = NonNullable<GameState["classId"]>;
-type Rarity = "comum" | "raro" | "epico" | "lendario";
+type Rarity = "comum" | "raro" | "epico" | "lendario" | "supremo";
 type Slot = "weapon" | "armor" | "accessory" | "helmet" | "boots" | "ring" | "wings";
-type Screen = "classes" | "mobs" | "battle" | "equipment" | "skins" | "cidade" | "astrals" | "sylph" | "arena" | "missoes" | "titulos" | "montarias" | "campanha" | "catacumbas" | "ferreiro" | "habilidades" | "guardioes" | "equipe";
+type Screen = "castelo" | "tabuleiro" | "classes" | "mobs" | "battle" | "equipment" | "skins" | "cidade" | "astrals" | "sylph" | "arena" | "missoes" | "titulos" | "montarias" | "campanha" | "catacumbas" | "ferreiro" | "habilidades" | "guardioes" | "equipe";
 
 interface HeroClass {
  id: ClassId;
@@ -59,7 +62,7 @@ interface Mob {
 
 const MOBS: Mob[] = [
  { id: "slime", name: "Slime Sombrio", hp: 60, damage: 8, xp: 30, coins: 20, unlockLevel: 1, boss: false, desc: "Gelatina escura com olhos roxos brilhantes." },
- { id: "goblin", name: "Goblin", hp: 90, damage: 12, xp: 50, coins: 35, unlockLevel: 2, boss: false, desc: "Pequeno, rápido e adora moedas." },
+ { id: "goblin", name: "Goblin", hp: 90, damage: 12, xp: 50, coins: 35, unlockLevel: 2, boss: false, desc: "Pequeno, rápido e adora Neropod (NP)." },
  { id: "lobo", name: "Lobo das Sombras", hp: 115, damage: 16, xp: 70, coins: 48, unlockLevel: 3, boss: false, desc: "Olhos vermelhos na escuridão da floresta." },
  { id: "orc", name: "Orc", hp: 150, damage: 19, xp: 95, coins: 65, unlockLevel: 4, boss: false, desc: "Um monte de músculo com um machado." },
  { id: "esqueleto", name: "Esqueleto", hp: 175, damage: 23, xp: 125, coins: 85, unlockLevel: 5, boss: false, desc: "Já morreu uma vez. Não tem medo de nada." },
@@ -233,6 +236,35 @@ const EXTRA_ITEMS: ItemDef[] = (Object.keys(EXTRA_GEAR) as ClassId[]).flatMap((c
 });
 ITEMS.push(...EXTRA_ITEMS);
 
+/* ===== Set SSSS Supremo: raridade acima do lendário (drop de chefão + Painel MOD) ===== */
+const SUPREME_NAMES: Record<ClassId, Record<Slot, string>> = {
+ guerreiro: { weapon: "Foice SSSS do Juízo", armor: "Armadura SSSS do Titã Eterno", accessory: "Coração SSSS da Guerra", helmet: "Elmo SSSS do Rei Supremo", boots: "Botas SSSS do Colosso", ring: "Anel SSSS do Imperador", wings: "Asas SSSS do Arcanjo Negro" },
+ mago: { weapon: "Grimório SSSS do Fim do Mundo", armor: "Manto SSSS do Cosmos Vivo", accessory: "Olho SSSS do Vazio", helmet: "Coroa SSSS das Estrelas", boots: "Botas SSSS do Cosmos", ring: "Anel SSSS do Arcanjo", wings: "Asas SSSS do Cosmos" },
+ arqueiro: { weapon: "Besta SSSS Celestial", armor: "Traje SSSS do Dragão do Vento", accessory: "Pena SSSS da Águia Real", helmet: "Capuz SSSS do Vento Eterno", boots: "Botas SSSS do Relâmpago", ring: "Anel SSSS da Águia Real", wings: "Asas SSSS da Fênix" },
+ assassino: { weapon: "Foice SSSS da Morte", armor: "Manto SSSS do Dragão da Morte", accessory: "Coração SSSS Sombrio", helmet: "Máscara SSSS do Abismo", boots: "Botas SSSS do Vazio", ring: "Anel SSSS do Ceifador", wings: "Asas SSSS do Abismo" },
+ deus: { weapon: "Foice SSSS Celestial do Criador", armor: "Armadura SSSS do Dragão Divino", accessory: "Coração SSSS de Deus", helmet: "Coroa SSSS do Criador", boots: "Botas SSSS do Criador", ring: "Anel SSSS do Criador", wings: "Asas SSSS do Criador" },
+};
+const SUPREME_STATS: Record<Slot, { damage: number; hp: number; defense: number; crit: number }> = {
+ weapon: { damage: 220, hp: 120, defense: 0, crit: 0.22 },
+ armor: { damage: 0, hp: 900, defense: 60, crit: 0 },
+ accessory: { damage: 80, hp: 300, defense: 18, crit: 0.25 },
+ helmet: { damage: 30, hp: 450, defense: 45, crit: 0.08 },
+ boots: { damage: 40, hp: 300, defense: 35, crit: 0.12 },
+ ring: { damage: 90, hp: 180, defense: 10, crit: 0.25 },
+ wings: { damage: 100, hp: 600, defense: 40, crit: 0.18 },
+};
+const SUPREME_ITEMS: ItemDef[] = (Object.keys(CLASS_GEAR) as ClassId[]).flatMap((classId) =>
+ (Object.keys(SUPREME_STATS) as Slot[]).map((slot) => ({
+  id: `${classId}-ssss-${slot}`, name: SUPREME_NAMES[classId][slot], emoji: "", slot,
+  rarity: "supremo" as Rarity, price: 99999,
+  ...SUPREME_STATS[slot], classId,
+  style: slot === "weapon" ? CLASS_GEAR[classId].weaponStyles[7] : slot === "armor" ? CLASS_GEAR[classId].armorStyles[7] : slot === "wings" ? "dourada" : undefined,
+  color: slot === "wings" ? "#ff2ea6" : undefined,
+ })),
+);
+ITEMS.push(...SUPREME_ITEMS);
+const itemScore = (i: ItemDef) => i.damage * 6 + i.hp + i.defense * 18 + i.crit * 900;
+
 interface Skin {
  id: string; name: string; desc: string; unlockLevel: number; price: number;
  unlockText?: string; reqMobId?: string; reqMobWins?: number; reqDungeonId?: string;
@@ -304,7 +336,7 @@ const ASTRAL_TYPES: AstralType[] = [
  { id: "sorte", name: "Estrela da Sorte", stat: "crit", base: 0.02, label: "crítico", color: "#ffc93c" },
  { id: "vida", name: "Estrela da Vida", stat: "hp", base: 30, label: "vida", color: "#4ade80" },
 ];
-const ASTRAL_RARITY_MULT: Record<Rarity, number> = { comum: 1, raro: 1.8, epico: 3, lendario: 5 };
+const ASTRAL_RARITY_MULT: Record<Rarity, number> = { comum: 1, raro: 1.8, epico: 3, lendario: 5, supremo: 8 };
 function astralTypeOf(id: string): AstralType { return ASTRAL_TYPES.find((a) => a.id === id) ?? ASTRAL_TYPES[0]!; }
 function astralBonus(a: { type: string; rarity: Rarity; level: number }) {
  const t = astralTypeOf(a.type);
@@ -349,7 +381,7 @@ interface Mission { id: string; name: string; goal: number; rewardText: string; 
 const MISSIONS: Mission[] = [
  { id: "vitorias", name: "Vença 3 batalhas", goal: 3, rewardText: "150 de ouro", gold: 150, daru: 0, coins: 0, honor: 0 },
  { id: "coletar", name: "Colete recursos da cidade 1 vez", goal: 1, rewardText: "120 de daru", gold: 0, daru: 120, coins: 0, honor: 0 },
- { id: "upar", name: "Upe 1 construção ou tecnologia", goal: 1, rewardText: "100 moedas", gold: 0, daru: 0, coins: 100, honor: 0 },
+ { id: "upar", name: "Upe 1 construção ou tecnologia", goal: 1, rewardText: "100 NP", gold: 0, daru: 0, coins: 100, honor: 0 },
  { id: "astral", name: "Capture 1 astral", goal: 1, rewardText: "100 de ouro", gold: 100, daru: 0, coins: 0, honor: 0 },
  { id: "arena", name: "Vença 1 luta na Arena PvP", goal: 1, rewardText: "30 de honra", gold: 0, daru: 0, coins: 0, honor: 30 },
  { id: "recrutar", name: "Recrute ou evolua tropas 1 vez", goal: 1, rewardText: "150 de daru", gold: 0, daru: 150, coins: 0, honor: 0 },
@@ -394,6 +426,7 @@ const EXTRA_SKINS: Skin[] = [
 ];
 SKINS.push(...EXTRA_SKINS);
 function skinUnlocked(state: GameState, skin: Skin): boolean {
+ if (state.modUnlocked) return true;
  if (skin.reqDungeonId) return state.dungeonsDone.includes(skin.reqDungeonId);
  if (skin.reqMobId) return state.level >= skin.unlockLevel && (state.mobWins[skin.reqMobId] ?? 0) >= (skin.reqMobWins ?? 1);
  return state.level >= skin.unlockLevel;
@@ -423,6 +456,7 @@ const TITLES: Title[] = [
  { id: "lenda-viva", name: "Lenda Viva", rarity: "lendario", desc: "Alcance o nível 20", bonus: { damage: 18, hp: 120, defense: 8, crit: 0.08 } },
  { id: "top1", name: "Top 1 do Hall da Fama", rarity: "lendario", desc: "Seja o nº 1 do Hall da Fama", bonus: { damage: 22, hp: 140, defense: 10, crit: 0.1 } },
  { id: "deus-supremo", name: "Deus Supremo", rarity: "lendario", desc: "Classe Deus + nível 10", bonus: { damage: 25, hp: 150, defense: 10, crit: 0.1 } },
+ { id: "ssss-supremo", name: "SSSS Supremo", rarity: "supremo", desc: "Tenha uma peça SSSS Supremo (drop de chefão ou Painel MOD)", bonus: { damage: 60, hp: 400, defense: 25, crit: 0.2 } },
 ];
 function fameScore(state: GameState) {
  return state.arenaPoints + state.wins * 15 + state.level * 60 + state.worldBossWins * 300 + state.dungeonsDone.length * 200;
@@ -438,6 +472,7 @@ function fameRank(state: GameState) {
  return 1 + FAME_RIVALS.filter((r) => r.score > fameScore(state)).length;
 }
 function titleUnlocked(state: GameState, t: Title): boolean {
+ if (state.modUnlocked) return true;
  switch (t.id) {
   case "cacador-slimes": return (state.mobWins["slime"] ?? 0) >= 3;
   case "colecionador": return state.astrals.length >= 4;
@@ -448,6 +483,7 @@ function titleUnlocked(state: GameState, t: Title): boolean {
   case "lenda-viva": return state.level >= 20;
   case "top1": return fameRank(state) === 1;
   case "deus-supremo": return state.classId === "deus" && state.level >= 10;
+  case "ssss-supremo": return state.owned.some((id) => id.includes("-ssss-"));
   default: return false;
  }
 }
@@ -607,8 +643,8 @@ function campaignNode(stage: number) {
   return { region, step, boss, mob };
 }
 
-const RARITY_LABEL: Record<Rarity, string> = { comum: "Comum", raro: "Raro", epico: "Épico", lendario: "Lendário" };
-const RARITY_COLOR: Record<Rarity, string> = { comum: "#b8bdd6", raro: "#38b6ff", epico: "#c05cff", lendario: "#ffc93c" };
+const RARITY_LABEL: Record<Rarity, string> = { comum: "Comum", raro: "Raro", epico: "Épico", lendario: "Lendário", supremo: "SSSS Supremo" };
+const RARITY_COLOR: Record<Rarity, string> = { comum: "#b8bdd6", raro: "#38b6ff", epico: "#c05cff", lendario: "#ffc93c", supremo: "#ff2ea6" };
 const SLOT_LABEL: Record<Slot, string> = { weapon: "Arma", armor: "Armadura", accessory: "Colar", helmet: "Capacete", boots: "Botas", ring: "Anel", wings: "Asas" };
 const SLOT_ICON: Record<Slot, string> = { weapon: "†", armor: "⛨", accessory: "◈", helmet: "♜", boots: "♞", ring: "○", wings: "✦" };
 
@@ -621,13 +657,13 @@ function shadeHex(hex: string, amt: number): string {
  const b = Math.max(0, Math.min(255, (num & 0xff) + amt));
  return `rgb(${r},${g},${b})`;
 }
-const RARITY_TIER: Record<Rarity, number> = { comum: 0, raro: 1, epico: 2, lendario: 3 };
+const RARITY_TIER: Record<Rarity, number> = { comum: 0, raro: 1, epico: 2, lendario: 3, supremo: 4 };
 const GEAR_LOOK: Record<ClassId, { armor: string[]; weapon: string[]; sets: string[] }> = {
- guerreiro: { armor: ["#6a5a44", "#3a3f52", "#7a2436", "#8a6a10"], weapon: ["#b8bdd6", "#38b6ff", "#ff4757", "#ffc93c"], sets: ["Set do Recruta", "Set do Ferro Negro", "Set do Cavaleiro Caído", "Set do Titã"] },
- mago: { armor: ["#3a2a6e", "#16405e", "#341a66", "#4a3a8f"], weapon: ["#a78bfa", "#38e1ff", "#c05cff", "#ffe9a8"], sets: ["Set do Aprendiz", "Set do Cristal", "Set do Vazio", "Set do Cosmos"] },
- arqueiro: { armor: ["#3d4a2a", "#1e4a3a", "#2a3a6e", "#6e5a1a"], weapon: ["#a3e635", "#38e1ff", "#c05cff", "#ffc93c"], sets: ["Set do Caçador", "Set Élfico", "Set do Falcão", "Set do Vento Eterno"] },
- assassino: { armor: ["#2a2a38", "#241a3d", "#33102a", "#12082a"], weapon: ["#b8bdd6", "#7c3aed", "#ff2244", "#c084fc"], sets: ["Set Furtivo", "Set da Noite", "Set da Sombra", "Set do Abismo"] },
- deus: { armor: ["#5e5240", "#4a5a7a", "#6e4a10", "#8a6a10"], weapon: ["#ffe9a8", "#38e1ff", "#c05cff", "#ffc93c"], sets: ["Set Sagrado", "Set Celestial", "Set do Juízo", "Set do Criador"] },
+ guerreiro: { armor: ["#6a5a44", "#3a3f52", "#7a2436", "#8a6a10"], weapon: ["#b8bdd6", "#38b6ff", "#ff4757", "#ffc93c"], sets: ["Set do Recruta", "Set do Ferro Negro", "Set do Cavaleiro Caído", "Set do Titã", "Set SSSS Supremo"] },
+ mago: { armor: ["#3a2a6e", "#16405e", "#341a66", "#4a3a8f"], weapon: ["#a78bfa", "#38e1ff", "#c05cff", "#ffe9a8"], sets: ["Set do Aprendiz", "Set do Cristal", "Set do Vazio", "Set do Cosmos", "Set SSSS Supremo"] },
+ arqueiro: { armor: ["#3d4a2a", "#1e4a3a", "#2a3a6e", "#6e5a1a"], weapon: ["#a3e635", "#38e1ff", "#c05cff", "#ffc93c"], sets: ["Set do Caçador", "Set Élfico", "Set do Falcão", "Set do Vento Eterno", "Set SSSS Supremo"] },
+ assassino: { armor: ["#2a2a38", "#241a3d", "#33102a", "#12082a"], weapon: ["#b8bdd6", "#7c3aed", "#ff2244", "#c084fc"], sets: ["Set Furtivo", "Set da Noite", "Set da Sombra", "Set do Abismo", "Set SSSS Supremo"] },
+ deus: { armor: ["#5e5240", "#4a5a7a", "#6e4a10", "#8a6a10"], weapon: ["#ffe9a8", "#38e1ff", "#c05cff", "#ffc93c"], sets: ["Set Sagrado", "Set Celestial", "Set do Juízo", "Set do Criador", "Set SSSS Supremo"] },
 };
 const SET_SLOTS: Slot[] = ["weapon", "armor", "helmet", "boots", "ring", "wings"];
 interface SetInfo { classId: ClassId; tier: number; pieces: number; name: string; rarity: Rarity }
@@ -650,7 +686,7 @@ function setInfoOf(equipment: GameState["equipment"]): SetInfo | null {
 }
 function setBonusOf(info: SetInfo | null): { damage: number; hp: number; defense: number; crit: number } {
  if (!info) return { damage: 0, hp: 0, defense: 0, crit: 0 };
- const mult = [1, 1.4, 1.9, 2.6][info.tier]!;
+ const mult = [1, 1.4, 1.9, 2.6, 3.8][info.tier]!;
  let damage = 0, hp = 0, defense = 0, crit = 0;
  if (info.pieces >= 2) { damage += 8; hp += 40; }
  if (info.pieces >= 4) { damage += 14; defense += 8; crit += 0.03; }
@@ -663,16 +699,16 @@ function gearVisualOf(state: GameState): GearVisual {
  const helmet = itemOf(state.equipment.helmet);
  const wings = itemOf(state.equipment.wings);
  const cls = state.classId ?? "deus";
- const wTier = weapon ? RARITY_TIER[weapon.rarity] : 0;
- const aTier = armor ? RARITY_TIER[armor.rarity] : 0;
+ const wTier = weapon ? Math.min(3, RARITY_TIER[weapon.rarity]) : 0;
+ const aTier = armor ? Math.min(3, RARITY_TIER[armor.rarity]) : 0;
  const set = setInfoOf(state.equipment);
  return {
   weaponTier: wTier,
   weaponColor: GEAR_LOOK[weapon?.classId ?? cls].weapon[wTier]!,
   armorTier: aTier,
   armorColor: GEAR_LOOK[armor?.classId ?? cls].armor[aTier]!,
-  helmetTier: helmet ? (helmet.rarity === "lendario" ? 1 : 0) : -1,
-  wingsTier: wings ? (wings.rarity === "lendario" ? 1 : 0) : -1,
+  helmetTier: helmet ? (helmet.rarity === "lendario" || helmet.rarity === "supremo" ? 1 : 0) : -1,
+  wingsTier: wings ? (wings.rarity === "lendario" || wings.rarity === "supremo" ? 1 : 0) : -1,
   setTier: set?.pieces ?? 0,
   weaponStyle: weapon?.style,
   armorStyle: armor?.style,
@@ -706,7 +742,7 @@ function heroTitleOf(state: GameState): { text: string; color: string; equipped:
 
 /** Ícone desenhado do item: forma da arma/peça por classe, cor e brilho da raridade. */
 function ItemIcon({ item, size = 44 }: { item: ItemDef; size?: number }) {
- const tier = RARITY_TIER[item.rarity];
+ const tier = Math.min(3, RARITY_TIER[item.rarity]);
  const look = GEAR_LOOK[item.classId];
  const wc = look.weapon[tier]!;
  const ac = look.armor[tier]!;
@@ -915,7 +951,10 @@ function defaultState(): GameState {
     kyanite: 300, catacombsFloor: 1, catacombsBest: 0, campaignStage: 1, enchants: {}, refines: {}, gems: {},
     talents: {}, skillLevels: {}, ownedRunes: [], equippedRunes: [], guardianId: "sentinela",
     ownedGuardians: ["sentinela"], arena3Wins: 0, chatMessages: [],
-    portraitId: "nero-anime", portraitData: null, teamIds: [],
+    portraitId: "nero-anime", portraitData: null, teamIds: [], ddtankWins: 0, ddtankLosses: 0,
+  unlockedRegions: ["capital"], currentRegion: "capital", boardWins: 0, boardLosses: 0,
+  houseId: null, housePoints: {}, learnedSpells: [], spellCasts: 0, quidditchWins: 0, quidditchLosses: 0, houseMilestones: [],
+  modUnlocked: false, lastDrop: null,
  };
 }
 
@@ -982,6 +1021,7 @@ function statsOf(state: GameState, equipment = state.equipment, level = state.le
   ...(setInfo ? [{ label: `${setInfo.name} (${setInfo.pieces}/6 peças)`, b: bucket(setBonus) }] : []),
   ...(mount ? [{ label: `Montaria ${mount.name}`, b: bucket({ damage: mount.bonus.damage, hp: mount.bonus.hp, defense: mount.bonus.defense, crit: mount.bonus.crit, speed: mount.bonus.speed }) }] : []),
   ...(title ? [{ label: `Título ${title.name}`, b: bucket(title.bonus) }] : []),
+  ...(houseOf(state.houseId) ? [{ label: `Casa ${houseOf(state.houseId)!.name} (Castelo de Magia)`, b: bucket(houseOf(state.houseId)!.bonus) }] : []),
   { label: `Roupa ${skin.name}`, b: bucket({ damage: skin.bonus.damage, hp: skin.bonus.hp, defense: skin.bonus.defense, crit: skin.bonus.crit, speed: skin.bonus.speed, dodge: skin.bonus.dodge, mana: skin.bonus.mana }) },
   { label: "Astrals equipados", b: bucket({
     damage: Math.round(astralSum("damage")), hp: Math.round(astralSum("hp")),
@@ -1295,6 +1335,11 @@ export function App() {
  const [skillBanner, setSkillBanner] = useState<{ id: number; name: string; element: string } | null>(null);
  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
  const [menuOpen, setMenuOpen] = useState(false);
+ const [modOpen, setModOpen] = useState(false);
+ const [autoHunt, setAutoHunt] = useState(false);
+ const autoHuntRef = useRef(false);
+ autoHuntRef.current = autoHunt;
+ const huntChainRef = useRef(0);
  const [previewClass, setPreviewClass] = useState<ClassId | null>(null);
  const [teamReadyIds, setTeamReadyIds] = useState<string[]>([]);
  const [leaderReady, setLeaderReady] = useState(false);
@@ -1444,6 +1489,58 @@ export function App() {
    enemyDamage: ms.damage, enemyXp: ms.xp, enemyCoins: ms.coins,
    enemyGold: Math.round(ms.coins * 0.6), enemyDaru: Math.round(ms.xp * 0.8), enemyHonor: 0,
   }, ms.hp, `${m.boss ? " CHEFÃO! " : ""}${m.name} apareceu! Suas tropas e sua sylph lutam com você!`);
+ }
+
+ /* Caça dinâmica estilo Dungeon Hunter: mob/chefão encontrado andando no mapa */
+ function startWorldBattle(mobId: string, isBoss: boolean, bossName: string, base: GameState = state!) {
+  const m = mobOf(mobId);
+  const region = regionOf(base.currentRegion);
+  const scale = 1 + Math.max(0, region.unlockLevel - 1) * 0.22 + (base.mobWins[mobId] ?? 0) * 0.06;
+  const hp = Math.round(m.hp * scale * (isBoss ? 3.2 : 1.15));
+  beginBattle(base, {
+   battleKind: "mob", rivalId: null, currentMobId: mobId,
+   enemyName: isBoss ? bossName : region.mobName,
+   enemyDamage: Math.round(m.damage * scale * (isBoss ? 1.6 : 1)),
+   enemyXp: Math.round(m.xp * scale * (isBoss ? 3 : 1.2)),
+   enemyCoins: Math.round(m.coins * scale * (isBoss ? 3.5 : 1.3)),
+   enemyGold: Math.round(m.coins * scale * (isBoss ? 2.4 : 0.8)),
+   enemyDaru: Math.round(m.xp * scale * (isBoss ? 2 : 0.9)),
+   enemyHonor: isBoss ? 30 : 0,
+  }, hp, isBoss
+   ? `⚠ CHEFÃO DO MAPA: ${bossName} bloqueou seu caminho em ${region.name}! Drop garantido: lendário ou SSSS!`
+   : `${region.mobName} te atacou no caminho em ${region.name}! Drop de item 100% ao vencer!`);
+ }
+
+ /* Drop 100%: todo mob/chefão dropa item da sua classe; chefão = lendário/SSSS.
+    Se já tiver tudo da raridade sorteada, vira NP bônus. Auto-equipa se for melhor. */
+ function rollDrop(s: GameState): { state: GameState; text: string } {
+  const clsId = s.classId ?? "deus";
+  const isBoss = mobOf(s.currentMobId).boss || s.battleKind === "worldboss" || s.battleKind === "dungeon"
+   || s.enemyHonor >= 25 || s.enemyName.includes("Chefão") || s.enemyName.includes("Guardião");
+  const roll = Math.random();
+  const rarity: Rarity = isBoss
+   ? roll < 0.35 ? "supremo" : roll < 0.85 ? "lendario" : "epico"
+   : roll < 0.03 ? "supremo" : roll < 0.18 ? "lendario" : roll < 0.45 ? "epico" : roll < 0.78 ? "raro" : "comum";
+  const pool = ITEMS.filter((i) => i.classId === clsId && i.rarity === rarity && !s.owned.includes(i.id));
+  const fallback = ITEMS.filter((i) => i.classId === clsId && !s.owned.includes(i.id))
+   .sort((a, b) => RARITY_TIER[b.rarity] - RARITY_TIER[a.rarity]);
+  const item = pool.length ? pool[Math.floor(Math.random() * pool.length)]! : fallback[0];
+  if (!item) {
+   const bonus = isBoss ? 2500 : 400;
+   return {
+    state: { ...s, coins: Math.min(100000000, s.coins + bonus),
+     lastDrop: { itemId: "np-bonus", name: `Sacola de ${bonus.toLocaleString("pt-BR")} NP (coleção completa!)`, rarity, equipped: false, bonusCoins: bonus } },
+    text: `🎁 DROP 100%: coleção completa — virou +${bonus.toLocaleString("pt-BR")} NP!`,
+   };
+  }
+  const current = itemOf(s.equipment[item.slot]);
+  const equip = !current || itemScore(item) > itemScore(current);
+  return {
+   state: { ...s, owned: [...s.owned, item.id],
+    equipment: equip ? { ...s.equipment, [item.slot]: item.id } : s.equipment,
+    lastDrop: { itemId: item.id, name: item.name, rarity: item.rarity, equipped: equip, bonusCoins: 0 } },
+   text: `🎁 DROP 100%: ${item.name} (${RARITY_LABEL[item.rarity]})${equip ? " — equipado automaticamente!" : " — foi pra mochila!"}`,
+  };
  }
 
  function startWorldBoss(base: GameState = state!) {
@@ -1603,8 +1700,31 @@ export function App() {
   if (s.battleKind === "catacombs") won = { ...won, catacombsBest: Math.max(s.catacombsBest, s.catacombsFloor), catacombsFloor: Math.min(100, s.catacombsFloor + 1), kyanite: s.kyanite + 25 + s.catacombsFloor * 2 };
   if (s.battleKind === "campaign") won = { ...won, campaignStage: s.campaignStage + 1, kyanite: s.kyanite + 30 };
   won = bumpMission(won, "vitorias");
+  let dropText = "";
+  if (s.battleKind !== "arena" && s.battleKind !== "arena3") {
+   const drop = rollDrop(won);
+   won = drop.state;
+   dropText = ` ${drop.text}`;
+   if (drop.state.lastDrop?.equipped) {
+    const st = statsOf(won);
+    won = { ...won, hp: Math.min(st.maxHp, won.hp + Math.round(st.maxHp * 0.15)) };
+   }
+  } else {
+   won = { ...won, lastDrop: null };
+  }
   setState(won);
-  setLog(`Vitória! +${s.enemyXp} XP, +${s.enemyCoins} moedas, +${s.enemyGold} ouro, +${s.enemyDaru} daru${s.enemyHonor ? `, +${s.enemyHonor} honra` : ""} e nível ${newLevel}! `);
+  setLog(`Vitória! +${s.enemyXp} XP, +${s.enemyCoins} NP, +${s.enemyGold} ouro, +${s.enemyDaru} daru${s.enemyHonor ? `, +${s.enemyHonor} honra` : ""} e nível ${newLevel}!${dropText}`);
+  /* Caça dinâmica: continua andando e lutando sem clicar em menu de dungeon */
+  if (autoHuntRef.current && s.battleKind === "mob") {
+   huntChainRef.current += 1;
+   const region = regionOf(won.currentRegion);
+   const bossTurn = huntChainRef.current % 5 === 0 && region.bossName !== "—";
+   setTimeout(() => {
+    const cur = stateRef.current;
+    if (!cur || !autoHuntRef.current || cur.phase !== "victory") return;
+    startWorldBattle(region.mobId, bossTurn, region.bossName, { ...cur, phase: "idle" });
+   }, 1600);
+  }
  }
 
  // Tropas + sylph atacam depois do herói. Retorna o estado com a vida do inimigo atualizada.
@@ -1902,9 +2022,9 @@ export function App() {
   setLog(` Tropas evoluíram para o nível ${state!.troopLevel + 1}! Mais vida e dano.`);
  }
  function captureAstral() {
-  if (state!.coins < ASTRAL_CAPTURE_COST) { setLog(`Capturar astral custa ${ASTRAL_CAPTURE_COST} moedas.`); return; }
+  if (state!.coins < ASTRAL_CAPTURE_COST) { setLog(`Capturar astral custa ${ASTRAL_CAPTURE_COST} NP.`); return; }
   const roll = Math.random();
-  const rarity: Rarity = roll < 0.05 ? "lendario" : roll < 0.2 ? "epico" : roll < 0.5 ? "raro" : "comum";
+  const rarity: Exclude<Rarity, "supremo"> = roll < 0.05 ? "lendario" : roll < 0.2 ? "epico" : roll < 0.5 ? "raro" : "comum";
   const type = ASTRAL_TYPES[Math.floor(Math.random() * ASTRAL_TYPES.length)]!;
   const astral = { uid: `astral-${Date.now()}-${Math.floor(Math.random() * 100000)}`, type: type.id, rarity, level: 1 };
   setState(bumpMission({ ...state!, coins: state!.coins - ASTRAL_CAPTURE_COST, astrals: [...state!.astrals, astral] }, "astral"));
@@ -1950,7 +2070,7 @@ export function App() {
   }
   setState({ ...state!, equipment, coins: state!.coins + refund, owned: state!.owned.filter((id) => id !== item.id) });
   setSelectedItemId(null);
-  setLog(`Você vendeu ${item.name} por ${refund} moedas.`);
+  setLog(`Você vendeu ${item.name} por ${refund} NP.`);
  }
  function claimMission(m: Mission) {
   if ((state!.missionProgress[m.id] ?? 0) < m.goal || state!.missionsClaimed.includes(m.id)) return;
@@ -1960,6 +2080,139 @@ export function App() {
    missionsClaimed: [...state!.missionsClaimed, m.id],
   });
   setLog(` Missão completa! Recompensa: ${m.rewardText}.`);
+ }
+
+
+ /* Tabuleiro: recompensa entra no progresso principal */
+ function applyBoardReward(win: boolean, coins: number, xp: number) {
+  const cur = stateRef.current;
+  if (!cur) return;
+  setState({
+   ...cur, coins: cur.coins + coins, xp: cur.xp + xp,
+   boardWins: cur.boardWins + (win ? 1 : 0),
+   boardLosses: cur.boardLosses + (win ? 0 : 1),
+  });
+  setLog(win
+   ? `🏆 Tabuleiro vencido! +${coins} NP e +${xp} XP no seu progresso.`
+   : `Tabuleiro: derrota, mas +${coins} NP e +${xp} XP de consolo.`);
+ }
+
+ /* Castelo de Magia: casa escolhida, pontos da Copa e recompensas no progresso */
+ function chooseHouse(houseId: string) {
+  const cur = stateRef.current;
+  const house = houseOf(houseId);
+  if (!cur || !house) return;
+  setState({ ...cur, houseId });
+  setLog(`${house.animal} ${house.name.toUpperCase()}! Você entrou para a casa ${house.name} — bônus ativo: ${house.bonusText}.`);
+ }
+ function applyCastleAward(award: CastleAward) {
+  const cur = stateRef.current;
+  if (!cur) return;
+  const housePoints = { ...cur.housePoints };
+  if (cur.houseId && award.points > 0) {
+   housePoints[cur.houseId] = (housePoints[cur.houseId] ?? 0) + award.points;
+   // As outras casas também pontuam nas atividades delas: a Copa continua viva.
+   for (const other of ["grifinoria", "sonserina", "corvinal", "lufa-lufa"]) {
+    if (other !== cur.houseId) housePoints[other] = (housePoints[other] ?? 0) + Math.floor(Math.random() * Math.max(2, award.points * 0.45));
+   }
+  }
+  setState({
+   ...cur,
+   coins: cur.coins + award.coins,
+   xp: cur.xp + award.xp,
+   housePoints,
+   learnedSpells: award.spellId && !cur.learnedSpells.includes(award.spellId) ? [...cur.learnedSpells, award.spellId] : cur.learnedSpells,
+   spellCasts: cur.spellCasts + (award.spellId ? 1 : 0),
+   quidditchWins: cur.quidditchWins + (award.quidditch === "win" ? 1 : 0),
+   quidditchLosses: cur.quidditchLosses + (award.quidditch === "loss" ? 1 : 0),
+   houseMilestones: award.milestoneId && !cur.houseMilestones.includes(award.milestoneId) ? [...cur.houseMilestones, award.milestoneId] : cur.houseMilestones,
+  });
+  setLog(award.label);
+ }
+ function castleRest() {
+  const cur = stateRef.current;
+  if (!cur) return;
+  setState({ ...cur, hp: statsOf(cur).maxHp, mana: statsOf(cur).maxMana });
+  setLog("🔥 Você descansou na lareira da sala comunal: vida e mana cheias!");
+ }
+
+ /* ===== Painel MOD (só do Nayton): libera tudo sem apagar o progresso ===== */
+ function modApply(patch: Partial<GameState>, msg: string) {
+  const cur = stateRef.current;
+  if (!cur) return;
+  const next = { ...cur, ...patch };
+  const st = statsOf(next);
+  setState({ ...next, hp: st.maxHp, mana: st.maxMana });
+  setLog(msg);
+ }
+ function modItems() {
+  const cur = stateRef.current; if (!cur) return;
+  const clsId = cur.classId ?? "deus";
+  const owned = [...new Set([...cur.owned, ...ITEMS.filter((i) => i.rarity === "lendario" || i.rarity === "supremo").map((i) => i.id)])];
+  const equipment = { ...cur.equipment };
+  (Object.keys(SUPREME_STATS) as Slot[]).forEach((slot) => { equipment[slot] = `${clsId}-ssss-${slot}`; });
+  modApply({ owned, equipment, titleId: "ssss-supremo" },
+   "👑 MOD: todos os itens lendários e SSSS Supremo liberados — set SSSS completo equipado!");
+ }
+ function modCollections() {
+  modApply({
+   modUnlocked: true,
+   ownedSkins: SKINS.map((x) => x.id),
+   ownedMounts: MOUNTS.map((x) => x.id),
+   ownedSylphs: SYLPHS.map((x) => x.id),
+   ownedGuardians: GUARDIANS.map((x) => x.id),
+   ownedRunes: RUNES.map((x) => x.id),
+   equippedRunes: RUNES.map((x) => x.id),
+   titleId: "ssss-supremo",
+  }, "👑 MOD: todas as skins, montarias, sylphs, guardiões, runas e títulos liberados!");
+ }
+ function modRich() {
+  modApply({ coins: 99999999, gold: 99999999, daru: 99999999, honor: 9999999, kyanite: 99999999, potions: 9999 },
+   "👑 MOD: NP infinito (99.999.999) + ouro, daru, honra, cianita e poções no talo!");
+ }
+ function modMaxLevel() {
+  modApply({ level: 100, godMode: true },
+   "👑 MOD: nível máximo 100, vida/mana cheias e Modo Deus ligado!");
+ }
+ function modAll() {
+  const cur = stateRef.current; if (!cur) return;
+  const clsId = cur.classId ?? "deus";
+  const equipment = { ...cur.equipment };
+  (Object.keys(SUPREME_STATS) as Slot[]).forEach((slot) => { equipment[slot] = `${clsId}-ssss-${slot}`; });
+  modApply({
+   modUnlocked: true, level: 100, godMode: true,
+   coins: 99999999, gold: 99999999, daru: 99999999, honor: 9999999, kyanite: 99999999, potions: 9999,
+   owned: ITEMS.map((i) => i.id), equipment,
+   ownedSkins: SKINS.map((x) => x.id), ownedMounts: MOUNTS.map((x) => x.id),
+   ownedSylphs: SYLPHS.map((x) => x.id), ownedGuardians: GUARDIANS.map((x) => x.id),
+   ownedRunes: RUNES.map((x) => x.id), equippedRunes: RUNES.map((x) => x.id),
+   titleId: "ssss-supremo",
+   unlockedRegions: REGIONS.map((r) => r.id),
+   dungeonsDone: DUNGEONS.map((d) => d.id),
+   learnedSpells: SPELLS.map((x) => x.id),
+   buildings: { prefeitura: 30, quartel: 30, academia: 30, fazenda: 30, refinaria: 30, arena: 30 },
+   tech: { ataque: 30, defesa: 30, vida: 30, critico: 30 },
+  }, "👑 MOD: TUDO desbloqueado — SSSS, skins, montarias, títulos, regiões, feitiços, NP infinito e nível 100!");
+ }
+
+ /* Mundo expandido: viajar entre regiões pelos portais ou pela barra */
+ function travelRegion(regionId: string) {
+  const cur = stateRef.current;
+  if (!cur) return;
+  const region = regionOf(regionId);
+  if (cur.level < region.unlockLevel) {
+   setLog(`🔒 ${region.name} libera no nível ${region.unlockLevel}. Você está no nível ${cur.level} — vença batalhas para subir!`);
+   return;
+  }
+  const isNew = !cur.unlockedRegions.includes(region.id);
+  setState({
+   ...cur, currentRegion: region.id,
+   unlockedRegions: isNew ? [...cur.unlockedRegions, region.id] : cur.unlockedRegions,
+  });
+  setNpcDialog(null);
+  setLog(isNew
+   ? `✦ Nova região desbloqueada: ${region.name}! ${region.desc}`
+   : `${region.icon} Você chegou a ${region.name}. ${region.desc}`);
  }
 
  doAttackRef.current = doAttack;
@@ -1996,7 +2249,7 @@ export function App() {
         <span className="text-[10px] font-bold">{Math.floor(state.mana)}/{stats.maxMana}</span>
        </div>
        <p className="mt-0.5 truncate text-[10px] font-black text-[var(--dim)]">
-        <span className="text-[#e8c96a]">{state.coins.toLocaleString("pt-BR")} moedas</span> · <span className="text-[#ffd76a]">{state.gold.toLocaleString("pt-BR")} ouro</span> · <span className="text-[#c084fc]">{state.daru.toLocaleString("pt-BR")} daru</span> · <span className="text-[#7dd3fc]">{state.kyanite.toLocaleString("pt-BR")} cianita</span> · <span className="text-[#7be2a8]">{state.honor.toLocaleString("pt-BR")} honra</span>
+        <span className="text-[#e8c96a]">{state.coins.toLocaleString("pt-BR")} NP</span> · <span className="text-[#ffd76a]">{state.gold.toLocaleString("pt-BR")} ouro</span> · <span className="text-[#c084fc]">{state.daru.toLocaleString("pt-BR")} daru</span> · <span className="text-[#7dd3fc]">{state.kyanite.toLocaleString("pt-BR")} cianita</span> · <span className="text-[#7be2a8]">{state.honor.toLocaleString("pt-BR")} honra</span>
        </p>
       </div>
      </div>
@@ -2015,32 +2268,55 @@ export function App() {
        </span>
        <span className="min-w-0 flex-1">
         <span className="block truncate text-base font-black text-[#ffe9a8]">{cls.id === "deus" ? "Nero · Nayton" : "Nayton"} · {cls.name} · Nv {state.level}</span>
-        <span className="block text-xs font-black uppercase tracking-wide text-[#e8c96a]">FC {stats.battlePower.toLocaleString("pt-BR")} · {state.coins.toLocaleString("pt-BR")} moedas · {state.gold.toLocaleString("pt-BR")} ouro</span>
+        <span className="block text-xs font-black uppercase tracking-wide text-[#e8c96a]">FC {stats.battlePower.toLocaleString("pt-BR")} · {state.coins.toLocaleString("pt-BR")} Neropod (NP) · {state.gold.toLocaleString("pt-BR")} ouro</span>
        </span>
        <button type="button" onClick={() => setMenuOpen(false)} aria-label="Fechar o menu de opções"
         className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#c9a227] bg-black/70 text-lg font-black text-[#ffe9a8]">✕</button>
       </div>
-      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Opções do jogo">
+      <p className="pb-1 pt-1 text-[10px] font-black uppercase tracking-[0.22em] text-[#e8c96a]">Jogar agora</p>
+      <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Jogar agora">
        {([
-        ["cidade", "♜", "Capital"], ["equipe", "⚑", "Sala de Equipe"], ["equipment", "♟", "Personagem"],
-        ["classes", "✦", "Criação / Classe"], ["campanha", "⚔", "Instância"], ["arena", "♞", "Coliseu"],
-        ["montarias", "◆", "Montarias"], ["sylph", "❀", "Sylph / Pet"], ["guardioes", "♜", "Guardiões"],
-        ["skins", "✿", "Roupas"], ["titulos", "♛", "Títulos"], ["habilidades", "✧", "Habilidades"],
-        ["ferreiro", "♨", "Ferreiro"], ["astrals", "★", "Astrals"], ["missoes", "☰", "Missões"],
-        ["mobs", "☠", "Mapas / Dungeons"], ["catacumbas", "▼", "Catacumbas"],
-       ] as [Screen, string, string][]).map(([target, icon, label]) => (
+        ["cidade", "♜", "Mundo / Capital", "8 regiões exploráveis"],
+        ["castelo", "🏰", "Castelo de Magia", houseOf(state.houseId) ? `${houseOf(state.houseId)!.animal} ${houseOf(state.houseId)!.name} · casas, feitiços e quadribol` : "Harry Potter: casas, feitiços e quadribol"],
+        ["tabuleiro", "🎲", "Tabuleiro", "Ludo insano valendo NP"],
+        ["battle", "⚔", "Caçar no Mapa", state.phase === "battle" ? "continuar a luta" : "andar, lutar e dropar 100%"],
+       ] as [Screen, string, string, string][]).map(([target, icon, label, sub]) => (
         <button key={target} type="button" aria-current={screen === target ? "page" : undefined}
-         onClick={() => { setMenuOpen(false); setScreen(target); }}
-         className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 border px-1 py-2 text-center transition active:scale-95 ${screen === target ? "border-[#ffc93c] bg-[#3a2700] text-[#ffe9a8] shadow-[0_0_14px_rgba(255,201,60,0.45)]" : "border-[#4a3a8f] bg-black/55 text-[#e9d5ff]"}`}>
-         <span className="text-xl leading-none" aria-hidden="true">{icon}</span>
-         <span className="text-[10.5px] font-black uppercase leading-tight tracking-wide">{label}</span>
+         aria-label={`${label}: ${sub}`}
+         onClick={() => {
+          setMenuOpen(false);
+          if (target === "battle" && state.phase !== "battle") {
+           setScreen("cidade");
+           setLog("⚔ Caça dinâmica: ande pelo mapa e encoste nos mobs e no chefão — drop de item 100% a cada vitória, sem menu de dungeon!");
+          } else setScreen(target);
+         }}
+         className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 border-2 px-2 py-2 text-center transition active:scale-95 ${screen === target ? "border-[#ffc93c] bg-[#3a2700] text-[#ffe9a8] shadow-[0_0_14px_rgba(255,201,60,0.45)]" : target === "castelo" ? "border-[#c9a227] bg-gradient-to-b from-[#2a1656] to-black/70 text-[#ffe9a8]" : "border-[#4a3a8f] bg-black/55 text-[#e9d5ff]"}`}>
+         <span className="text-2xl leading-none" aria-hidden="true">{icon}</span>
+         <span className="text-[12px] font-black uppercase leading-tight tracking-wide">{label}</span>
+         <span className="text-[10px] font-bold leading-tight text-[var(--dim)]">{sub}</span>
         </button>
        ))}
-       <button type="button" onClick={() => { setMenuOpen(false); if (!state.currentMobId && state.phase !== "battle") { setScreen("campanha"); setLog("Entre numa instância para lutar!"); } else setScreen("battle"); }}
-        className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 border px-1 py-2 text-center transition active:scale-95 ${screen === "battle" ? "border-[#ffc93c] bg-[#3a2700] text-[#ffe9a8]" : "border-[#4a3a8f] bg-black/55 text-[#e9d5ff]"}`}>
-        <span className="text-xl leading-none" aria-hidden="true">†</span>
-        <span className="text-[10.5px] font-black uppercase leading-tight tracking-wide">Batalha</span>
-       </button>
+      </div>
+      {([
+       ["Aventuras", [["equipe", "⚑", "Sala de Equipe"], ["arena", "♞", "Ranking"], ["missoes", "☰", "Missões"]]],
+       ["Personagem", [["equipment", "♟", "Personagem"], ["classes", "✦", "Classe"], ["skins", "✿", "Roupas / Skins"], ["titulos", "♛", "Títulos"], ["habilidades", "✧", "Habilidades"], ["ferreiro", "♨", "Ferreiro"]]],
+       ["Companheiros", [["sylph", "❀", "Sylph"], ["guardioes", "魂", "Guardiões (Pet)"], ["montarias", "◆", "Montarias"], ["astrals", "★", "Astrals"]]],
+      ] as [string, [Screen, string, string][]][]).map(([section, items]) => (
+       <div key={section}>
+        <p className="pb-1 pt-2 text-[10px] font-black uppercase tracking-[0.22em] text-[#e8c96a]">{section}</p>
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={section}>
+        {items.map(([target, icon, label]) => (
+        <button key={target} type="button" aria-current={screen === target ? "page" : undefined}
+         onClick={() => { setMenuOpen(false); setScreen(target); }}
+         className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 border px-1 py-1.5 text-center transition active:scale-95 ${screen === target ? "border-[#ffc93c] bg-[#3a2700] text-[#ffe9a8] shadow-[0_0_14px_rgba(255,201,60,0.45)]" : "border-[#4a3a8f] bg-black/55 text-[#e9d5ff]"}`}>
+         <span className="text-lg leading-none" aria-hidden="true">{icon}</span>
+         <span className="text-[10.5px] font-black uppercase leading-tight tracking-wide">{label}</span>
+        </button>
+        ))}
+        </div>
+       </div>
+      ))}
+      <div className="grid grid-cols-2 gap-1.5 pt-2" role="group" aria-label="Opções de jogo">
        <button type="button" aria-pressed={state.godMode} aria-label={`Modo Deus: ${state.godMode ? "ativo" : "desligado"}. Toque para ${state.godMode ? "desligar" : "ligar"}`}
         onClick={() => { setState({ ...state, godMode: !state.godMode }); setLog(state.godMode ? "Modo Deus desligado. Agora é na raça." : "MODO DEUS ATIVO. Vida infinita e dano 9999."); }}
         className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 border px-1 py-2 text-center transition active:scale-95 ${state.godMode ? "border-[#ffc93c] bg-[#3a2700] text-[#ffe9a8]" : "border-[#4a3a8f] bg-black/55 text-[#e9d5ff]"}`}>
@@ -2053,6 +2329,31 @@ export function App() {
         <span className="text-[10.5px] font-black uppercase leading-tight tracking-wide">Auto-batalha {autoBattle ? "ligada" : "desligada"}</span>
        </button>
       </div>
+      <p className="pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-[#ff2ea6]">👑 Painel MOD · só Nayton</p>
+      <button type="button" aria-expanded={modOpen} aria-label={modOpen ? "Fechar o Painel MOD" : "Abrir o Painel MOD: desbloquear tudo, itens SSSS, NP infinito, nível máximo"}
+       onClick={() => setModOpen(!modOpen)}
+       className="w-full border-2 border-[#ff2ea6] bg-gradient-to-b from-[#4a0a33] to-black/80 py-2.5 text-sm font-black uppercase tracking-widest text-[#ffb3e2] shadow-[0_0_18px_rgba(255,46,166,0.45)]">
+       {modOpen ? "✕ Fechar Painel MOD" : "👑 Painel MOD — liberar tudo"}
+      </button>
+      {modOpen && (
+       <div className="grid grid-cols-2 gap-1.5 pt-1.5" role="group" aria-label="Painel MOD do Nayton">
+        {([
+         ["🔓 Desbloquear TUDO", modAll, "SSSS, skins, montarias, títulos, regiões, feitiços, NP infinito e nível 100"],
+         ["👑 Lendários + SSSS", modItems, "Todos os itens lendários e o set SSSS Supremo equipado"],
+         ["💎 NP infinito", modRich, "99.999.999 NP e todos os recursos no talo"],
+         ["⬆ Nível máximo", modMaxLevel, "Nível 100, vida/mana cheias e Modo Deus"],
+         ["✿ Skins/Montarias/Títulos", modCollections, "Todas as skins, montarias, sylphs, guardiões, runas e títulos"],
+         ["✚ Vida e mana cheias", () => modApply({}, "👑 MOD: vida e mana restauradas!"), "Restaura vida e mana na hora"],
+        ] as [string, () => void, string][]).map(([label, fn, sub]) => (
+         <button key={label} type="button" onClick={fn} aria-label={`MOD: ${label}. ${sub}`}
+          className="border border-[#ff2ea6]/70 bg-black/65 px-2 py-2.5 text-center transition active:scale-95">
+          <span className="block text-[12px] font-black uppercase leading-tight text-[#ffb3e2]">{label}</span>
+          <span className="block pt-0.5 text-[10px] font-bold leading-tight text-[var(--dim)]">{sub}</span>
+         </button>
+        ))}
+        <p className="col-span-2 text-center text-[10px] font-bold text-[var(--dim)]">O MOD só adiciona — seu progresso nunca é apagado.</p>
+       </div>
+      )}
       <button type="button" onClick={() => { setMenuOpen(false); setConfirmReset(true); }}
        className="mt-2 w-full border border-[#7a2a3a] bg-black/60 py-2 text-[11px] font-black uppercase tracking-wide text-[#ff8a9a]">Novo jogo (apagar progresso)</button>
      </div>
@@ -2060,6 +2361,35 @@ export function App() {
    )}
 
    <OneScreen.Fill scroll={screen !== "battle"} className="px-3 pb-2">
+    {screen === "castelo" && (
+     <Castelo
+      heroName={cls.id === "deus" ? "Nero · Nayton" : "Nayton"}
+      heroImg={state.portraitData ?? neroDragao}
+      houseId={state.houseId}
+      housePoints={state.housePoints}
+      learnedSpells={state.learnedSpells}
+      spellCasts={state.spellCasts}
+      quidditchWins={state.quidditchWins}
+      quidditchLosses={state.quidditchLosses}
+      houseMilestones={state.houseMilestones}
+      onChooseHouse={chooseHouse}
+      onAward={applyCastleAward}
+      onRest={castleRest}
+      onExit={() => setScreen("cidade")}
+     />
+    )}
+
+    {screen === "tabuleiro" && (
+     <Tabuleiro
+      heroName={cls.id === "deus" ? "Nero · Nayton" : "Nayton"}
+      heroImg={state.portraitData ?? neroDragao}
+      wins={state.boardWins}
+      losses={state.boardLosses}
+      onReward={applyBoardReward}
+      onExit={() => setScreen("cidade")}
+     />
+    )}
+
     {screen === "classes" && (() => {
      const preview = CLASSES.find((c) => c.id === (previewClass ?? state.classId ?? "deus")) ?? CLASSES[4]!;
      const statRows: [string, number, number, string][] = [
@@ -2236,7 +2566,7 @@ export function App() {
           <span className="block px-2 pb-2.5">
            <span className="block text-sm font-black leading-tight text-white">{m.name}</span>
            <span className="block text-[11px] font-bold text-[var(--dim)]">Vida {ms.hp.toLocaleString("pt-BR")} · Dano {ms.damage}{defeats > 0 ? ` · derrotado ${defeats}x` : ""}</span>
-           <span className="block text-[11px] font-black text-[#38e1ff]">{locked ? `🔒 Nível ${m.unlockLevel}` : `+${ms.xp} XP · +${ms.coins} moedas`}</span>
+           <span className="block text-[11px] font-black text-[#38e1ff]">{locked ? `🔒 Nível ${m.unlockLevel}` : `+${ms.xp} XP · +${ms.coins} NP`}</span>
           </span>
          </button>
          </>
@@ -2408,8 +2738,8 @@ export function App() {
           })}
          </div>
          <div className="mx-auto mt-3 grid max-w-sm grid-cols-[1fr_auto_auto] gap-2">
-          <button type="button" disabled={equipped || (!owned && state.coins < item.price)} onClick={() => buyOrEquip(item)} aria-label={equipped ? `${item.name} já equipado` : owned ? `Equipar ${item.name}` : `Comprar e equipar ${item.name} por ${item.price} moedas`} className="rounded bg-gradient-to-b from-[#ffc93c] to-[#e09a00] py-3 text-base font-black uppercase text-[var(--on-accent)] shadow disabled:bg-[var(--surface2)] disabled:text-[var(--dim)]">
-           {equipped ? "Equipado ✓" : owned ? "Equipar" : state.coins >= item.price ? `Comprar · ${item.price}` : `Faltam moedas (${item.price})`}
+          <button type="button" disabled={equipped || (!owned && state.coins < item.price)} onClick={() => buyOrEquip(item)} aria-label={equipped ? `${item.name} já equipado` : owned ? `Equipar ${item.name}` : `Comprar e equipar ${item.name} por ${item.price} NP`} className="rounded bg-gradient-to-b from-[#ffc93c] to-[#e09a00] py-3 text-base font-black uppercase text-[var(--on-accent)] shadow disabled:bg-[var(--surface2)] disabled:text-[var(--dim)]">
+           {equipped ? "Equipado ✓" : owned ? "Equipar" : state.coins >= item.price ? `Comprar · ${item.price}` : `Faltam NP (${item.price})`}
           </button>
           <button type="button" disabled={!owned || item.price === 0} onClick={() => sellItem(item)} className="rounded bg-[#e05252] px-3 py-3 font-black disabled:opacity-50">Vender</button>
           <button type="button" onClick={() => setSelectedItemId(null)} className="rounded bg-[var(--surface2)] px-3 py-3 font-black">Fechar</button>
@@ -2449,7 +2779,7 @@ export function App() {
          {(invTab === "tudo" || invTab === "consumivel") && (
           <div className="flex min-h-[104px] flex-col items-center justify-center border-2 border-[var(--accent)] bg-[var(--surface)] p-1.5 text-center">
            <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="26" cy="38" r="17" fill="#ffc93c" stroke="#7a5200" strokeWidth="3" /><circle cx="40" cy="26" r="15" fill="#ffd76a" stroke="#7a5200" strokeWidth="3" /><text x="40" y="32" textAnchor="middle" fontSize="17" fontWeight="900" fill="#7a5200">$</text></svg>
-           <span className="text-[11px] font-black">{state.coins} moedas</span>
+           <span className="text-[11px] font-black">{state.coins} NP</span>
            <span className="text-[10px] font-bold text-[var(--dim)]">{state.gold} ouro · {state.daru} daru</span>
           </div>
          )}
@@ -2497,7 +2827,7 @@ export function App() {
        onClick={() => { setState({ ...state, coins: state.coins - POTION_PRICE, potions: state.potions + 1 }); setLog("Você comprou 1 poção! "); }}
        className="mb-4 w-full rounded bg-[#2e9e5b] py-3 text-base font-black disabled:opacity-50"
       >
-       Comprar poção por {POTION_PRICE} moedas (você tem {state.potions})
+       Comprar poção por {POTION_PRICE} NP (você tem {state.potions})
       </button>
       {([shopSlot] as Slot[]).map((slot) => (
        <div key={slot} className="mb-4">
@@ -2507,11 +2837,11 @@ export function App() {
           const owned = state.owned.includes(item.id);
           const equipped = state.equipment[slot] === item.id;
           return (
-           <button key={item.id} type="button" onClick={() => setSelectedItemId(item.id)} aria-label={`${item.name}, ${RARITY_LABEL[item.rarity]}${equipped ? ", equipado" : owned ? ", na mochila" : `, ${item.price} moedas`}. Toque para detalhes`} className="rounded border-2 bg-[var(--surface)] p-2 text-center" style={{ borderColor: RARITY_COLOR[item.rarity] }}>
+           <button key={item.id} type="button" onClick={() => setSelectedItemId(item.id)} aria-label={`${item.name}, ${RARITY_LABEL[item.rarity]}${equipped ? ", equipado" : owned ? ", na mochila" : `, ${item.price} NP`}. Toque para detalhes`} className="rounded border-2 bg-[var(--surface)] p-2 text-center" style={{ borderColor: RARITY_COLOR[item.rarity] }}>
             <span className="flex justify-center" aria-hidden="true"><ItemIcon item={item} size={56} /></span>
             <span className="block text-[12px] font-black leading-tight">{item.name}</span>
             <span className="block text-[11px] font-black" style={{ color: RARITY_COLOR[item.rarity] }}>{RARITY_LABEL[item.rarity]}</span>
-            <span className="block text-[11px] font-bold text-[var(--dim)]">{equipped ? "Equipado ✓" : owned ? "Na mochila" : `${item.price} moedas`}</span>
+            <span className="block text-[11px] font-bold text-[var(--dim)]">{equipped ? "Equipado ✓" : owned ? "Na mochila" : `${item.price} NP`}</span>
            </button>
           );
          })}
@@ -2549,7 +2879,7 @@ export function App() {
           <h2 className="truncate pt-1.5 text-sm font-black leading-tight" style={{ color: skin.accent }}>{skin.name}</h2>
           <p className="line-clamp-2 min-h-[32px] text-[11px] leading-snug text-[var(--dim)]">{skin.desc}</p>
           <p className="min-h-[28px] text-[11px] font-bold leading-snug">{bonus}</p>
-          <p className="pb-1 text-[10.5px] font-bold text-[var(--dim)]">{skin.price === 0 ? "Grátis" : `${skin.price} moedas`} · {skin.unlockText ?? `nível ${skin.unlockLevel}`}</p>
+          <p className="pb-1 text-[10.5px] font-bold text-[var(--dim)]">{skin.price === 0 ? "Grátis" : `${skin.price} NP`} · {skin.unlockText ?? `nível ${skin.unlockLevel}`}</p>
           <button
            type="button" disabled={active || locked || (!owned && state.coins < skin.price)}
            onClick={() => {
@@ -2561,10 +2891,10 @@ export function App() {
             setState(next);
             setLog(`Skin ${skin.name} equipada! FC agora: ${after.battlePower.toLocaleString("pt-BR")}.`);
            }}
-           aria-label={active ? `Skin ${skin.name} em uso` : owned ? `Usar skin ${skin.name}` : `Comprar skin ${skin.name} por ${skin.price} moedas`}
+           aria-label={active ? `Skin ${skin.name} em uso` : owned ? `Usar skin ${skin.name}` : `Comprar skin ${skin.name} por ${skin.price} NP`}
            className="mt-auto w-full rounded bg-[var(--accent)] px-1 py-2.5 text-[13px] font-black leading-tight text-[var(--on-accent)] disabled:bg-[var(--surface2)] disabled:text-[var(--dim)]"
           >
-           {active ? "Em uso" : locked ? skinLockReason(state, skin) : owned ? "Usar esta skin" : state.coins >= skin.price ? `Comprar por ${skin.price} moedas` : `Faltam moedas (${skin.price})`}
+           {active ? "Em uso" : locked ? skinLockReason(state, skin) : owned ? "Usar esta skin" : state.coins >= skin.price ? `Comprar por ${skin.price} NP` : `Faltam NP (${skin.price})`}
           </button>
          </article>
         );
@@ -2573,8 +2903,91 @@ export function App() {
      </section>
     )}
 
-    {screen === "cidade" && (
-     <section aria-label="Cidade do herói" className="screen-in shrink-0">
+    {screen === "cidade" && (() => {
+     const region = regionOf(state.currentRegion);
+     const regionIdx = REGIONS.findIndex((r) => r.id === region.id);
+     const explored = REGIONS.filter((r) => state.unlockedRegions.includes(r.id)).length;
+     return (
+     <section aria-label="Mundo do Nero: regiões exploráveis" className="screen-in shrink-0">
+     <h1 className="premium-title pt-1 text-center text-[24px] font-black uppercase leading-tight">Mundo do Nero</h1>
+     <p className="pb-1.5 text-center text-xs font-bold text-[var(--dim)]">
+      Exploração: {explored}/{REGIONS.length} regiões · ande pelos mapas, encoste nos mobs e no chefão pra lutar — <b className="text-[#ffe9a8]">drop de item 100%</b>, sem menu de dungeon
+     </p>
+     <button type="button" aria-pressed={autoHunt}
+      aria-label={autoHunt ? "Desligar a caça dinâmica automática" : "Ligar a caça dinâmica: vencer e já emendar na próxima luta do mapa, chefão a cada 5 vitórias"}
+      onClick={() => { setAutoHunt(!autoHunt); huntChainRef.current = 0; setLog(!autoHunt ? "⚔ Caça dinâmica LIGADA: venceu, já emenda no próximo mob do mapa (chefão a cada 5 vitórias). Drop 100% sempre!" : "Caça dinâmica desligada. Você comanda o ritmo."); }}
+      className={`mb-2 w-full border-2 py-2.5 text-sm font-black uppercase tracking-wide transition active:scale-[0.98] ${autoHunt ? "border-[#4ade80] bg-[#12291a] text-[#a7f3c4] shadow-[0_0_16px_rgba(74,222,128,0.4)]" : "border-[#4a3a8f] bg-black/55 text-[#e9d5ff]"}`}>
+      ⚔ Caça dinâmica {autoHunt ? "LIGADA — lutando sem parar" : "desligada — toque pra caçar sem menus"}
+     </button>
+     <div className="mb-2 grid grid-cols-4 gap-1.5" role="group" aria-label="Regiões do mundo">
+      {REGIONS.map((r) => {
+       const locked = state.level < r.unlockLevel;
+       const active = region.id === r.id;
+       const known = state.unlockedRegions.includes(r.id);
+       return (
+        <button key={r.id} type="button" aria-current={active ? "page" : undefined}
+         onClick={() => travelRegion(r.id)}
+         aria-label={locked ? `${r.name}, bloqueada até o nível ${r.unlockLevel}` : `Viajar para ${r.name}${known ? "" : ", nova região"}`}
+         className={`border px-1 py-2 text-center transition active:scale-95 ${active ? "border-[#ffc93c] bg-[#3a2700] shadow-[0_0_14px_rgba(255,201,60,0.45)]" : locked ? "border-[#33265e] bg-black/40 opacity-60" : "border-[#4a3a8f] bg-black/55"}`}>
+         <span className="block text-lg leading-none" aria-hidden="true">{locked ? "🔒" : r.icon}</span>
+         <span className={`block text-[10px] font-black uppercase leading-tight tracking-wide ${active ? "text-[#ffe9a8]" : "text-[#e9d5ff]"}`}>
+          {r.name.replace(" Sombria", "").replace(" de Cinzas", "").replace(" de Gelo Eterno", " de Gelo").replace(" do Dragão", "").replace(" Carmesim", "")}
+         </span>
+         <span className="block text-[9px] font-bold text-[var(--dim)]">{locked ? `Nv ${r.unlockLevel}` : active ? "Você está aqui" : known ? "Desbloqueada" : "Nova!"}</span>
+        </button>
+       );
+      })}
+     </div>
+     <button type="button" onClick={() => setScreen("castelo")}
+      aria-label={houseOf(state.houseId) ? `Entrar no Castelo de Magia, sua casa é a ${houseOf(state.houseId)!.name}` : "Entrar no Castelo de Magia: escolha sua casa, aprenda feitiços e jogue quadribol"}
+      className="mb-2 flex w-full items-center gap-3 border-2 border-[#c9a227] bg-gradient-to-r from-[#2a1656] via-black/70 to-[#3a2700] px-3 py-2.5 text-left shadow-[0_0_18px_rgba(201,162,39,0.35)] transition active:scale-[0.98]">
+      <span className="text-3xl leading-none" aria-hidden="true">🏰</span>
+      <span className="min-w-0 flex-1">
+       <span className="block text-sm font-black uppercase tracking-wide text-[#ffe9a8]">Castelo de Magia · expansão Harry Potter</span>
+       <span className="block text-[11px] font-bold text-[#e9d5ff]">
+        {houseOf(state.houseId)
+         ? `${houseOf(state.houseId)!.animal} ${houseOf(state.houseId)!.name} · salão, sala comunal, feitiços, quadribol e Copa das Casas`
+         : "Chapéu Seletor, 4 casas, feitiços, quadribol e Copa das Casas — toque para entrar!"}
+       </span>
+      </span>
+      <span className="text-xl font-black text-[#ffc93c]" aria-hidden="true">→</span>
+     </button>
+     {region.id !== "capital" ? (
+    <div className="ornate-frame relative mb-3 shrink-0 overflow-hidden" aria-label={`${region.name} explorável`}>
+     <div className="relative h-[64dvh] min-h-[540px] sm:h-[70dvh] sm:min-h-[620px]">
+      <RegionMap
+       key={region.id}
+       region={region}
+       prevName={regionIdx > 0 ? REGIONS[regionIdx - 1]!.name : null}
+       nextName={regionIdx < REGIONS.length - 1 ? REGIONS[regionIdx + 1]!.name : null}
+       heroName={cls.id === "deus" ? "Nero · Nayton" : "Nayton"}
+       dialogOpen={false}
+       renderHero={(pose, facing) => (
+        <FigureCanvas kind="hero" variant={cls.id} pose={pose} facing={facing}
+         palette={gearPaletteOf(state, skinOf(state.skinId))} godGlow={state.godMode}
+         gear={gearVisualOf(state)} mount={state.mountId ?? undefined}
+         label={`Nero ${cls.name} montado, explorando ${region.name}`} />
+       )}
+       renderSylph={(pose, facing) => <SylphFigure sylphId={state.sylphId} awakened={state.sylphCharge >= 100} pose={pose} facing={facing} />}
+       renderMob={(mobId, pose, facing) => <MobFigure mobId={mobId} pose={pose} facing={facing} />}
+       renderNpc={(pose, facing) => (
+        <FigureCanvas kind="guardian" variant="coliseu" pose={pose} facing={facing}
+         palette={{ cloth: "#46357a", clothDark: "#1c1238", hair: "#241640", accent: region.accent, aura: region.accent }}
+         label={`${region.npc.name}, ${region.npc.func} de ${region.name}`} />
+       )}
+       onBattle={(mobId, isBoss, bossName) => startWorldBattle(mobId, isBoss, bossName)}
+       onBless={() => {
+        setState({ ...state, hp: stats.maxHp, mana: stats.maxMana });
+        setLog(`✦ ${region.npc.name} abençoou você: vida e mana cheias!`);
+       }}
+       onPortal={(dir) => {
+        const target = REGIONS[regionIdx + (dir === "next" ? 1 : -1)];
+        if (target) travelRegion(target.id);
+       }}
+      />
+     </div>
+    </div>
+     ) : (
     <div className="ornate-frame relative mb-3 shrink-0 overflow-hidden" aria-label="Capital Sombria explorável: ande pela cidade montado, converse com os NPCs">
      <div className="relative h-[64dvh] min-h-[540px] sm:h-[70dvh] sm:min-h-[620px]">
       <CityMap
@@ -2619,8 +3032,8 @@ export function App() {
       />
       {npcDialog && (() => {
        const npc = ({
-        campanha: { name: "Capitão da Campanha", text: "Nero! A instância aguarda: avance montado pela região, derrote os grupos de mobs e encare o chefão no fim do mapa.", options: [["Entrar na campanha", "campanha"], ["Mapas e dungeons", "mobs"], ["Missões diárias", "missoes"]] },
-        coliseu: { name: "Mestre do Coliseu", text: "Escolha sua instância do Coliseu, campeão. Honra e glória para quem vencer!", options: [["Arena 1v1 — duelos PvP", "arena"], ["Arena 3v3 — time completo", "arena"], ["World Boss — chefão mundial", "arena"], ["Campo de Batalha — ondas de mobs", "campanha"], ["Catacumbas — 100 andares", "catacumbas"], ["Dungeons nomeadas", "mobs"]] },
+        campanha: { name: "Capitão da Caça", text: "Nero! Esquece menu de dungeon: anda pelos mapas, encosta nos mobs e no chefão do fim da região e luta no caminho. Todo mob e chefão dropa item — 100% garantido, chefão dropa lendário ou SSSS!", options: [["Caçar no mapa", "cidade"], ["Missões diárias", "missoes"]] },
+        coliseu: { name: "Mestre do Coliseu", text: "Honra e glória, campeão: duelos na arena — e pra farmar item, caça dinâmica nos mapas, drop 100%!", options: [["Arena 1v1 — duelos PvP", "arena"], ["Arena 3v3 — time completo", "arena"], ["World Boss — chefão mundial", "arena"], ["Caçar no mapa (drop 100%)", "cidade"]] },
         sylph: { name: "Sacerdotisa Sylph", text: "Sua sylph sente sua presença, Nero. Cuide dela, evolua e desperte o ultimate em batalha.", options: [["Cuidar da sylph", "sylph"], ["Astrals", "astrals"]] },
         pet: { name: "Guardião Ancestral", text: "Os guardiões juraram proteger você. Escolha quem lutará ao seu lado.", options: [["Ver guardiões (pet)", "guardioes"]] },
         montaria: { name: "Domador de Dragões", text: "Dragões, fênix, mechas e feras divinas aguardam no estábulo. Qual vai montar hoje?", options: [["Abrir o estábulo", "montarias"]] },
@@ -2643,8 +3056,9 @@ export function App() {
       })()}
      </div>
     </div>
-
+     )}
       <p className="pb-2 pt-1 text-center text-sm font-bold" role="status">{log}</p>
+      {region.id === "capital" && (<>
       <button type="button" onClick={collectResources} className="mb-4 w-full rounded-md bg-gradient-to-b from-[#ffc93c] to-[#e09a00] py-4 text-lg font-black text-[var(--on-accent)] shadow-lg">
        Coletar recursos da cidade
        <span className="block text-xs font-bold">Fazenda: {40 * state.buildings.fazenda} daru/hora · Refinaria: {35 * state.buildings.refinaria} ouro/hora (acumula até 12h)</span>
@@ -2754,13 +3168,15 @@ export function App() {
         );
        })}
       </div>
+      </>)}
      </section>
-    )}
+     );
+    })()}
 
     {screen === "astrals" && (
      <section aria-label="Astrals">
       <h1 className="py-2 text-center text-2xl font-black">✦ Astrals</h1>
-      <p className="pb-2 text-center text-sm text-[var(--dim)]">Estrelas mágicas equipáveis. Capture com moedas, equipe nos slots e funda astrals para evoluir. Slots abertos: <b className="text-[var(--accent)]">{astralSlotsUnlocked(state.level)}/6</b> (abre mais subindo de nível).</p>
+      <p className="pb-2 text-center text-sm text-[var(--dim)]">Estrelas mágicas equipáveis. Capture com Neropod (NP), equipe nos slots e funda astrals para evoluir. Slots abertos: <b className="text-[var(--accent)]">{astralSlotsUnlocked(state.level)}/6</b> (abre mais subindo de nível).</p>
       <p className="pb-3 text-center text-sm font-bold" role="status">{log}</p>
       <div className="mb-4 grid grid-cols-6 gap-2" aria-label="Slots de astral">
        {[0, 1, 2, 3, 4, 5].map((i) => {
@@ -2776,7 +3192,7 @@ export function App() {
        })}
       </div>
       <button type="button" disabled={state.coins < ASTRAL_CAPTURE_COST} onClick={captureAstral} className="mb-4 w-full rounded-md bg-gradient-to-b from-[#7a5cff] to-[#3b1d8f] py-4 text-lg font-black shadow-lg disabled:opacity-50">
-       Capturar astral · {ASTRAL_CAPTURE_COST} moedas
+       Capturar astral · {ASTRAL_CAPTURE_COST} NP
        <span className="block text-xs font-bold">Pode vir comum, raro, épico ou LENDÁRIO!</span>
       </button>
       {state.astrals.length === 0 && <p className="py-4 text-center font-bold text-[var(--dim)]">Você ainda não tem astrals. Capture o primeiro aí em cima! ✦</p>}
@@ -2807,7 +3223,7 @@ export function App() {
 
     {screen === "sylph" && (
      <section aria-label="Sylph companheira">
-      <h1 className="py-2 text-center text-2xl font-black"> Sylph Companheira</h1>
+      <h1 className="py-2 text-center text-2xl font-black">Sylph</h1>
       <p className="pb-2 text-center text-sm text-[var(--dim)]">{SYLPHS.length} sylphs para escolher, cada uma com asa, cabelo e ultimate próprios. A barra de despertar enche atacando — cheia, ela solta o ultimate!</p>
       <p className="pb-3 text-center text-sm font-bold" role="status">{log}</p>
       <div className="mb-4 rounded-md border-2 bg-[var(--surface)] p-3" style={{ borderColor: sylphOf(state.sylphId).aura }}>
@@ -2877,8 +3293,8 @@ export function App() {
 
     {screen === "arena" && (
      <section aria-label="World Boss e Arena PvP">
-      <h1 className="py-2 text-center text-2xl font-black"> Arena & World Boss</h1>
-      <p className="pb-3 text-center text-sm font-bold" role="status">{log}</p>
+      <h1 className="py-2 text-center text-2xl font-black">Ranking / Hall da Fama</h1>
+            <p className="pb-3 text-center text-sm font-bold" role="status">{log}</p>
       <article className="mb-4 rounded-md border-2 border-[#ff4757] bg-[#2a0f24] p-3">
        <div className="flex items-center gap-3">
         <div className="h-32 w-32 shrink-0"><MobFigure mobId="dragao" /></div>
@@ -2926,8 +3342,8 @@ export function App() {
            <p className="font-bold text-[#7be2a8]">Prêmio: {Math.round(r.honor * (1 + state.buildings.arena * 0.1))} honra</p>
           </div>
          </div>
-         <button type="button" disabled={!state.classId} onClick={() => startArena(r)} aria-label={`Desafiar ${r.name} na Arena PvP`} className="mt-2 w-full rounded-xl bg-[var(--accent)] py-3 font-black text-[var(--on-accent)] disabled:opacity-50">
-          Desafiar {r.name}
+         <button type="button" disabled={!state.classId} onClick={() => startArena(r)} aria-label={`Desafiar ${r.name} na Arena PvP`} className="mt-2 w-full rounded-xl bg-[var(--accent)] py-3 text-sm font-black text-[var(--on-accent)] disabled:opacity-50">
+          Desafiar
          </button>
         </article>
        ))}
@@ -3230,13 +3646,13 @@ export function App() {
                <button type="button" disabled={state.kyanite < refineCost} onClick={() => { setState({ ...state, kyanite: state.kyanite - refineCost, refines: { ...state.refines, [item.id]: refine + 1 } }); setLog(`${item.name} refinado (nível ${refine + 1}): +1 de ataque permanente.`); }}
                 aria-label={`Refinar ${item.name} por ${refineCost} de cianita`} className="ornate-btn py-2.5 text-xs font-black uppercase disabled:opacity-50">Refinar<span className="block normal-case">{refineCost} cianita</span></button>
                <button type="button" disabled={!nextTier || state.coins < synthCost} onClick={() => { if (!nextTier) return; setState({ ...state, coins: state.coins - synthCost, owned: [...state.owned, nextTier.id], equipment: { ...state.equipment, [slot]: nextTier.id } }); setLog(`Síntese concluída: ${item.name} virou ${nextTier.name} (${RARITY_LABEL[nextTier.rarity]}).`); }}
-                aria-label={nextTier ? `Sintetizar ${nextTier.name} por ${synthCost} moedas` : "Sem síntese disponível"} className="ornate-btn py-2.5 text-xs font-black uppercase disabled:opacity-50">Sintetizar<span className="block normal-case">{nextTier ? `${nextTier.name} · ${synthCost}` : "raridade máxima"}</span></button>
+                aria-label={nextTier ? `Sintetizar ${nextTier.name} por ${synthCost} NP` : "Sem síntese disponível"} className="ornate-btn py-2.5 text-xs font-black uppercase disabled:opacity-50">Sintetizar<span className="block normal-case">{nextTier ? `${nextTier.name} · ${synthCost}` : "raridade máxima"}</span></button>
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                {GEMS.map((g) => (
                 <button key={g.id} type="button" disabled={sockets.length >= 4 || state.coins < g.price}
                  onClick={() => { setState({ ...state, coins: state.coins - g.price, gems: { ...state.gems, [item.id]: [...sockets, g.id] } }); setLog(`${g.name} encaixada em ${item.name}: +${g.stat === "crit" ? `${Math.round(g.value * 100)}% de crítico` : `${g.value} de ${g.stat === "damage" ? "ataque" : g.stat === "defense" ? "defesa" : "vida"}`}.`); }}
-                 aria-label={`Encaixar ${g.name} em ${item.name} por ${g.price} moedas`} className="border bg-black/60 px-2 py-1.5 text-[11px] font-black disabled:opacity-45" style={{ borderColor: g.color, color: g.color }}>
+                 aria-label={`Encaixar ${g.name} em ${item.name} por ${g.price} NP`} className="border bg-black/60 px-2 py-1.5 text-[11px] font-black disabled:opacity-45" style={{ borderColor: g.color, color: g.color }}>
                  ◆ {g.name} · {g.price}
                 </button>
                ))}
@@ -3354,7 +3770,7 @@ export function App() {
             <button type="button" onClick={() => { setState({ ...state, talents: {}, skillLevels: {} }); setLog("Habilidades e talentos resetados. Pontos devolvidos."); }} className="ornate-btn mb-4 w-full py-3 font-black uppercase">Resetar árvore (grátis)</button>
            )}
            <h2 className="pb-2 text-lg font-black text-[#e8c96a]">Runas</h2>
-           <p className="pb-2 text-sm text-[var(--dim)]">Até 4 runas equipadas. Compradas com moedas.</p>
+           <p className="pb-2 text-sm text-[var(--dim)]">Até 4 runas equipadas. Compradas com Neropod (NP).</p>
            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {RUNES.map((r) => {
              const owned = state.ownedRunes.includes(r.id);
@@ -3371,9 +3787,9 @@ export function App() {
                  else if (state.equippedRunes.length >= 4) setLog("Limite de 4 runas equipadas. Remova uma antes.");
                  else { setState({ ...state, equippedRunes: [...state.equippedRunes, r.id] }); setLog(`${r.name} equipada.`); }
                 }}
-                aria-label={equipped ? `Remover ${r.name}` : owned ? `Equipar ${r.name}` : `Comprar ${r.name} por ${r.price} moedas`}
+                aria-label={equipped ? `Remover ${r.name}` : owned ? `Equipar ${r.name}` : `Comprar ${r.name} por ${r.price} NP`}
                 className="ornate-btn mt-2 w-full py-2.5 text-xs font-black uppercase disabled:opacity-50">
-                {equipped ? "Equipada — remover" : owned ? "Equipar runa" : `Comprar · ${r.price} moedas`}
+                {equipped ? "Equipada — remover" : owned ? "Equipar runa" : `Comprar · ${r.price} NP`}
                </button>
               </article>
              );
@@ -3385,7 +3801,7 @@ export function App() {
 
         {screen === "guardioes" && (
          <section aria-label="Guardiões">
-          <h1 className="py-2 text-center text-2xl font-black uppercase tracking-wide text-[#e8c96a]">Guardiões</h1>
+          <h1 className="py-2 text-center text-2xl font-black uppercase tracking-wide text-[#e8c96a]">Guardiões (Pet)</h1>
           <p className="pb-2 text-center text-sm text-[var(--dim)]">O guardião luta ao seu lado em toda batalha, golpeando depois das tropas, e soma vida ao herói.</p>
           <p className="pb-3 text-center text-sm font-bold" role="status">{log}</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -3708,12 +4124,22 @@ export function App() {
         <h2 className="fame-glow text-4xl font-black uppercase tracking-wide text-[var(--accent)]">Vitória!</h2>
         <p className="text-sm font-black uppercase tracking-[0.22em] text-[#e9d5ff]">Poder subindo · Fama {fameScore(state).toLocaleString("pt-BR")} pts · Rank #{fameRank(state)}</p>
         <p className="font-bold">Você derrotou {state.lastReward.mobName}!</p>
-        <p className="font-black text-[var(--cyan)]">+{state.lastReward.xp} XP · +{state.lastReward.coins} moedas · +{state.enemyGold} ouro · +{state.enemyDaru} daru{state.enemyHonor ? ` · +${state.enemyHonor} honra` : ""} · +1 poção</p>
+        <p className="font-black text-[var(--cyan)]">+{state.lastReward.xp} XP · +{state.lastReward.coins} NP · +{state.enemyGold} ouro · +{state.enemyDaru} daru{state.enemyHonor ? ` · +${state.enemyHonor} honra` : ""} · +1 poção</p>
         <p className="font-bold">Subiu para o nível {state.level}! </p>
+        {state.lastDrop && (
+         <p className="mt-1 border-2 px-3 py-2 text-base font-black"
+          style={{ borderColor: RARITY_COLOR[state.lastDrop.rarity], color: RARITY_COLOR[state.lastDrop.rarity], background: "rgba(0,0,0,0.72)", textShadow: `0 0 12px ${RARITY_COLOR[state.lastDrop.rarity]}` }}
+          role="status" aria-label={`Drop garantido: ${state.lastDrop.name}, ${RARITY_LABEL[state.lastDrop.rarity]}${state.lastDrop.equipped ? ", equipado automaticamente" : ""}`}>
+          🎁 DROP 100%: {state.lastDrop.name} · {RARITY_LABEL[state.lastDrop.rarity]}{state.lastDrop.equipped ? " · equipado!" : state.lastDrop.bonusCoins ? "" : " · na mochila"}
+         </p>
+        )}
+        {autoHunt && state.battleKind === "mob" && (
+         <p className="pt-1 text-xs font-black uppercase tracking-widest text-[#a7f3c4]">⚔ Caça dinâmica: próximo mob a caminho…</p>
+        )}
         <div className="mt-3 grid w-full max-w-sm grid-cols-1 gap-2">
-         <button type="button" onClick={() => state.battleKind === "worldboss" ? startWorldBoss() : state.battleKind === "arena" || state.battleKind === "arena3" ? setScreen("arena") : state.battleKind === "dungeon" ? setScreen("mobs") : state.battleKind === "catacombs" ? startCatacombs(state.catacombsFloor) : state.battleKind === "campaign" ? setScreen("campanha") : startBattle(mob.id)} className="rounded bg-[var(--accent)] py-3 font-black text-[var(--on-accent)]">{state.battleKind === "arena" || state.battleKind === "arena3" ? "Voltar ao ranking" : state.battleKind === "dungeon" ? "Voltar aos mapas" : state.battleKind === "catacombs" ? `Descer ao ${state.catacombsFloor}º andar` : state.battleKind === "campaign" ? "Coletar loot e continuar andando" : "Lutar de novo (mais forte!)"}</button>
-         <button type="button" onClick={() => { setState({ ...state, phase: "idle" }); setScreen("cidade"); }} className="rounded bg-[var(--surface2)] py-3 font-black">Ir para a cidade</button>
-         <button type="button" onClick={() => { setState({ ...state, phase: "idle" }); setScreen("equipment"); }} className="rounded bg-[var(--surface2)] py-3 font-black">Gastar moedas</button>
+         <button type="button" onClick={() => { setAutoHunt(false); if (state.battleKind === "arena" || state.battleKind === "arena3") setScreen("arena"); else { setState({ ...state, phase: "idle" }); setScreen("cidade"); } }} className="rounded bg-[var(--accent)] py-3 font-black text-[var(--on-accent)]">{state.battleKind === "arena" || state.battleKind === "arena3" ? "Voltar ao ranking" : "⚔ Continuar andando e caçando no mapa"}</button>
+         <button type="button" onClick={() => { const region = regionOf(state.currentRegion); startWorldBattle(region.mobId, false, region.bossName, { ...state, phase: "idle" }); }} className="rounded bg-[var(--surface2)] py-3 font-black">Lutar com o próximo mob agora (drop 100%)</button>
+         <button type="button" onClick={() => { setState({ ...state, phase: "idle" }); setScreen("equipment"); }} className="rounded bg-[var(--surface2)] py-3 font-black">Gastar NP</button>
         </div>
        </div>
       )}
@@ -3799,7 +4225,7 @@ export function App() {
      <div className="w-full max-w-sm rounded-md bg-[var(--surface)] p-5 text-center">
       <p className="text-4xl" aria-hidden="true"></p>
       <h2 className="py-2 text-xl font-black">Começar do zero?</h2>
-      <p className="text-sm text-[var(--dim)]">Seu nível {state.level}, moedas e equipamentos serão apagados.</p>
+      <p className="text-sm text-[var(--dim)]">Seu nível {state.level}, NP e equipamentos serão apagados.</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
        <button type="button" onClick={() => setConfirmReset(false)} className="rounded bg-[var(--surface2)] py-3 font-black">Cancelar</button>
        <button type="button" onClick={newGame} className="rounded bg-[#e05252] py-3 font-black">Sim, novo jogo</button>

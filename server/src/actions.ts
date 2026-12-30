@@ -122,6 +122,33 @@ const gameStateSchema = z.object({
   portraitId: z.string().max(60).default("nero-anime"),
   portraitData: z.string().max(500000).nullable().default(null),
   teamIds: z.array(z.string().max(60)).max(3).default([]),
+  ddtankWins: z.number().int().min(0).max(1000000).default(0),
+  ddtankLosses: z.number().int().min(0).max(1000000).default(0),
+  // Mundo expandido + Tabuleiro (defaults preservam o progresso)
+  unlockedRegions: z.array(z.string().max(40)).max(20).default(["capital"]),
+  currentRegion: z.string().max(40).default("capital"),
+  boardWins: z.number().int().min(0).max(1000000).default(0),
+  boardLosses: z.number().int().min(0).max(1000000).default(0),
+  // Castelo de Magia (expansão das casas — defaults preservam o progresso)
+  houseId: z.string().max(40).nullable().default(null),
+  housePoints: z.record(z.string().max(40), z.number().int().min(0).max(10000000)).default({}),
+  learnedSpells: z.array(z.string().max(60)).max(40).default([]),
+  spellCasts: z.number().int().min(0).max(1000000).default(0),
+  quidditchWins: z.number().int().min(0).max(1000000).default(0),
+  quidditchLosses: z.number().int().min(0).max(1000000).default(0),
+  houseMilestones: z.array(z.string().max(60)).max(40).default([]),
+  // Painel MOD + drop 100% (defaults preservam o progresso)
+  modUnlocked: z.boolean().default(false),
+  lastDrop: z
+    .object({
+      itemId: z.string().max(60),
+      name: z.string().max(90),
+      rarity: z.enum(["comum", "raro", "epico", "lendario", "supremo"]),
+      equipped: z.boolean(),
+      bonusCoins: z.number().int().min(0).max(10000000).default(0),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type GameState = z.infer<typeof gameStateSchema>;
