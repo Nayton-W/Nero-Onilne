@@ -8,7 +8,7 @@
     "three": "0.180.0",
     "zod": "4.4.3"
   },
-  "description": "God Nero — MMORPG chibi original do Nayton: criação de personagens e servidores, 5 mapas abertos, batalha manual estilo Dungeon Hunter, 24 skins, 8 sets épicos, 21 montarias, criaturas de equipe, nível 200, títulos, guildas, drop hard, NP e Painel MOD. Progresso salvo.",
+  "description": "God Nero — MMORPG chibi original do Nayton: criação de personagens e servidores, save isolado por jogador, 5 mapas abertos, batalha manual estilo Dungeon Hunter, chefes em 3 fases, PvP insano, 24 skins, 8 sets épicos, 21 montarias, criaturas de equipe, nível 200, títulos, guildas, drop hard, NP e Painel MOD. Progresso salvo.",
   "devDependencies": {
     "@types/bun": "1.4.2",
     "@types/react": "19.2.14",
@@ -32,5 +32,5 @@
     "typecheck": "bun x tsc --noEmit -p client/tsconfig.json && bun x tsc --noEmit -p server/tsconfig.json"
   },
   "type": "module",
-  "version": "3.0.0"
+  "version": "3.1.0"
 }

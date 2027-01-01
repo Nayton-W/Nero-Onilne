@@ -4,6 +4,7 @@ Universo chibi original do Nayton. Só inspiração nas mecânicas de MMORPGs ch
 
 ## Entrada, servidores e personagens
 - Seleção de servidor e criação de personagem (nome, classe, visual/skin, foto com moldura).
+- **Save isolado por jogador**: progresso, personagens e coleções de cada jogador ficam separados; um jogador não vê, mistura nem apaga o save de outro.
 - Personagens e progresso salvos; atualizações preservam o save (campos novos têm padrão).
 - Foto com 10 molduras épicas colecionáveis no HUD, perfil e batalha.
 
@@ -17,7 +18,8 @@ Universo chibi original do Nayton. Só inspiração nas mecânicas de MMORPGs ch
 - Sem auto-ataque: botão de ataque grande, skills ao redor com animação/cooldown/MP.
 - Botão Equipe: companheiros investem com animação. Fada com regeneração.
 - HP/MP, XP, críticos, fraqueza do chefão, arma na mão conforme o set.
-- 3 jogáveis em posições separadas; Arena PvP (Paz/Justiça/Mal/Guilda/Grupo).
+- **Chefes em 3 fases**: o padrão de ataque muda conforme o HP do chefão cai; a fase final é a mais agressiva.
+- 3 jogáveis em posições separadas; **Arena PvP insana** (Paz/Justiça/Mal/Guilda/Grupo), com rivais mais agressivos.
 
 ## Progressão
 - Nível do personagem até 200; título upável até 200 com XP dourada e bônus.

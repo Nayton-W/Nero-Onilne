@@ -10,9 +10,15 @@ Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 
 ## 🌸 O jogo hoje (betinha)
 
+### 🔥 Atualização autoagente de remodelamento
+- **Chefes insanos em 3 fases**: cada chefão muda de comportamento ao longo da luta, exigindo leitura do padrão, defesa na hora certa e uso de skills/equipe — nada de só apertar ataque.
+- **PvP insano**: Arena mais intensa e disputada, com os modos Paz / Justiça / Mal / Guilda / Grupo e rivais mais agressivos.
+- **Save isolado por jogador**: cada jogador tem o próprio progresso, separado dos demais — criar conta/personagem e testar não mistura nem apaga o save de ninguém.
+- Revisão geral de bugs visuais e de jogabilidade, no método do Nayton: **jogabilidade limpa, sem bug visual e sem personagem flutuando/estático**.
+
 ### Entrada online e criação de personagens
 - **Tela de entrada** com seleção de **servidor** e **criação de personagem**: nome, classe, visual/skin inicial e foto com moldura.
-- Personagens salvos na conta, com progresso preservado entre atualizações — atualizar o jogo **nunca apaga** seu progresso.
+- Personagens salvos na conta, com **save isolado por jogador** e progresso preservado entre atualizações — atualizar o jogo **nunca apaga** seu progresso, e o save de um jogador não interfere no de outro.
 - Foto do jogador com **10 molduras épicas** colecionáveis, visíveis no HUD, no perfil e na batalha.
 
 > Honesto: nesta fase o "online" é a estrutura de conta/servidor/personagens com mundo povoado por NPCs, monstros e rivais do próprio jogo. Multiplayer em tempo real com outros jogadores é o próximo passo da evolução.
@@ -21,7 +27,7 @@ Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 - Abre **direto no mapa, em tela cheia, sem lobby** e com HUD limpa.
 - **5 mapas andáveis** com seletor de viagem: Cidade Pastel, Capital Sombria (dark), Reino de Gelo, Reino de Fogo e Floresta Sombria — cada um com clima, NPCs e monstros próprios.
 - Mapa dinâmico: parallax, dia/noite, NPCs passeando no chão, monstros que perseguem e marcador de destino.
-- Cada mapa tem **9 monstros clicáveis + 1 BOSS 👑** maior e mais forte, com nome, nível e HP próprios. Clicou no monstro, lutou contra ele.
+- Cada mapa tem **9 monstros clicáveis + 1 BOSS 👑** maior e mais forte, com nome, nível e HP próprios. Clicou no monstro, lutou contra ele. Os **chefes lutam em 3 fases**, mudando o padrão conforme o HP cai.
 - Movimentação lisa: joystick multi-toque com diagonal ou tocar/arrastar no chão — pés no chão, sombra de contato, sem flutuar, travar ou teleportar.
 - **Portais de dungeon físicos no mapa** + seletor para **escolher onde entrar**, com dungeons em grupo.
 
@@ -36,7 +42,7 @@ Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 - **Missões guiadas com auto-roteamento**: clique na missão e o personagem anda sozinho até o ❗.
 - **Nível do personagem até 200**, com barra de XP no HUD, na ficha e na batalha.
 - **Sistema de títulos upável até o nível 200**, com barra de XP adicional dourada, bônus real por nível e título acima do nome.
-- Atributos **INT / RES / FOR / AGI**, guildas, ranking, evento diário com bônus e **Arena PvP** com modos Paz / Justiça / Mal / Guilda / Grupo.
+- Atributos **INT / RES / FOR / AGI**, guildas, ranking, evento diário com bônus e **Arena PvP insana** com modos Paz / Justiça / Mal / Guilda / Grupo.
 - **Drop HARD por raridade** — nada de drop 100%: XP, NP, itens e gemas com chance, para o jogo ser mais difícil e recompensador.
 
 ### Coleção: skins, sets, montarias e equipe
