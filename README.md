@@ -1,53 +1,74 @@
-# God Nero 👑💜
+# God Nero 👑✨
 
-![Portal roxo do God Nero](docs/preview.webp)
-
-**God Nero** é o jogo 3D original do Nayton, feito para o celular: você anda pela **Cidade das Sombras**, entra em **portais/dungeons**, encara chefões em **hack and slash estiloso (ranking D→SSS)** e comanda a **Legião do Véu** — com classes, equipamentos que mudam a forma do personagem, guildas, Núcleo, moeda **NP**, drop 100% e **Painel MOD**. Progresso salvo automaticamente.
+**God Nero** é o MMORPG chibi original do **Nayton**: um universo anime fofinho e colorido, em tela cheia, para jogar no celular. Você cria seu personagem, escolhe servidor, anda por mapas abertos cheios de monstros e NPCs, monta sua equipe de criaturas, coleciona skins e montarias, equipa sets épicos e batalha **manualmente** — nada de atacar sozinho.
 
 Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 
-> Universo, nomes, artes e personagens originais do God Nero — só inspiração nas mecânicas de jogos de caçadores/portais e hack and slash. Sem arquivos, nomes ou marcas de outros jogos/animes.
+> Universo, nomes, artes e personagens originais. Só inspiração nas mecânicas de MMORPGs chibi clássicos (estilo Asa de Cristal), hack and slash mobile (estilo Dungeon Hunter) e arquétipos de animes lendários — tudo remodelado, sem copiar personagens, nomes ou marcas de outros jogos/animes.
 
-## ✨ Novidades desta atualização
+---
 
-- **Cidade das Sombras 3D andável e lapidada** — avenida simétrica, praça do portal gigante, prédios alinhados com vitrines/letreiros neon, postes, árvores, bancos, lua e estrelas. Ande com o Nero 3D (joystick na tela + WASD/setas), NPCs caçadores nas bordas e pontos de interação: ferreiro, loja de skins, guilda, posto da Legião e portal, com botão contextual ao se aproximar. Sombras fora do lobby (só na batalha e na aba Legião) — visual limpo, herói em destaque.
-- **Nero 3D detalhado** — rosto adulto, olhos castanhos atrás dos óculos de armação, cabelo em camadas, jaqueta street preta aberta, calça e tênis de sola clara. Retrato na barra de status em moldura brilhante dark com selo de rank. Modelos 3D low-poly gerados em código com three.js (volume, iluminação, sombra projetada e câmera 3D) — sem personagem em arte 2D.
-- **Variação de batalha** — **12 portais/dungeons** (novos: Golem de Pedra Negra, Serpente do Véu, Ceifador Sem Rosto), **6 arenas** com cenário 3D e bônus reais (estilo, crítico, dano, mana, ultimate, NP) e **4 modos**: Caçada, Horda (3 ondas), Pesadelo e Show de Estilo. Chefões com padrão próprio: guarda frontal, botes duplos, sopro, roubo de vida/mana, fúria precoce.
-- **Hack and slash responsivo** — idle, dash, ataque por arma (adagas/katana/espada grande/foice/punhos/arco/cajado), launcher, juggle aéreo, slam, esquiva perfeita, sombras lutando junto e ultimate **SOMBRAS, VENHAM!** com câmera cinematográfica. Input no toque (`pointerdown`) com buffer de ataque, cooldowns menores, pixel ratio/sombras adaptativos e pausa com aba escondida.
-- **43 equipamentos que mudam a forma do Nero 3D** — cada peça com modelo 3D próprio no corpo (arma, armadura, elmo/coroa/óculos/máscara, botas, anel, asas, amuleto), ícone grande, faixa dos equipados, prévia **“Ver no Nero”** e **4 conjuntos** com bônus de 3 peças. Equipou, aparece no personagem.
-- **Progressão realista** — nível máximo 60, XP/dano/vida/FC coerentes, ranks E→SOBERANO, atributos alocáveis (FOR/AGI/VIT/INT/PER) e saves antigos normalizados sem apagar progresso.
+## 🌸 O jogo hoje (betinha)
 
-## 🎮 Sistemas do jogo
+### Entrada online e criação de personagens
+- **Tela de entrada** com seleção de **servidor** e **criação de personagem**: nome, classe, visual/skin inicial e foto com moldura.
+- Personagens salvos na conta, com progresso preservado entre atualizações — atualizar o jogo **nunca apaga** seu progresso.
+- Foto do jogador com **10 molduras épicas** colecionáveis, visíveis no HUD, no perfil e na batalha.
 
-- **6 classes originais** — Necromante Soberano, Lâmina Fantasma, Guardião do Véu, Arqueiro Arcano, Mago do Vazio e Lutador do Abismo, cada uma com arma e bônus próprios.
-- **12 portais/dungeons** por rank (E até o Portal do Trono Sombrio), com chefão 3D por tipo: fera, cavaleiro, rainha, anjo caído, demônio, dragão, golem, serpente e ceifador.
-- **Legião do Véu** — vincule a sombra de chefões derrotados (extração com tentativas), monte seu exército e lute com sombras ao seu lado.
-- **Núcleo (Sistema)** — janela azul do caçador: status, atributos, missões diárias do Núcleo e recompensas em pontos/NP.
-- **Guildas** — Legião de Nero (sua guilda) e guildas rivais com bônus reais de atributos conforme o rank.
-- **Skins** que mudam cores/aura do modelo 3D, compráveis com **NP** (grátis no MOD).
-- **Drop 100%** em toda vitória, com raridades até **Supremo (SSSS)** e auto-equipar quando o drop é melhor.
-- **Painel MOD** do dono: desbloquear equipamentos/skins, NP, nível, sombras e mais — só adiciona, nunca apaga progresso.
-- **Progresso salvo** no servidor (um JSON validado por Zod em SQLite); campos novos do save têm valor padrão, então atualizar nunca apaga o progresso.
+> Honesto: nesta fase o "online" é a estrutura de conta/servidor/personagens com mundo povoado por NPCs, monstros e rivais do próprio jogo. Multiplayer em tempo real com outros jogadores é o próximo passo da evolução.
 
-> Honesto: rivais, guildas e NPCs são personagens do próprio jogo (não é multiplayer online em tempo real), e os modelos 3D são low-poly em código.
+### Mundo aberto tipo MMORPG
+- Abre **direto no mapa, em tela cheia, sem lobby** e com HUD limpa.
+- **5 mapas andáveis** com seletor de viagem: Cidade Pastel, Capital Sombria (dark), Reino de Gelo, Reino de Fogo e Floresta Sombria — cada um com clima, NPCs e monstros próprios.
+- Mapa dinâmico: parallax, dia/noite, NPCs passeando no chão, monstros que perseguem e marcador de destino.
+- Cada mapa tem **9 monstros clicáveis + 1 BOSS 👑** maior e mais forte, com nome, nível e HP próprios. Clicou no monstro, lutou contra ele.
+- Movimentação lisa: joystick multi-toque com diagonal ou tocar/arrastar no chão — pés no chão, sombra de contato, sem flutuar, travar ou teleportar.
+- **Portais de dungeon físicos no mapa** + seletor para **escolher onde entrar**, com dungeons em grupo.
+
+### Batalha manual estilo Dungeon Hunter
+- **Sem auto-ataque**: só ataca quando você aperta. Botão de ataque grande à direita e **skills ao redor**, com animação, cooldown e custo de MP.
+- **Companheiros atacam com você** pelo botão **Equipe**: investem com animação, golpe a golpe — nada estático.
+- Fada companheira com regeneração, arma brilhando na mão (muda ao equipar), dano bonito com críticos e fraqueza do chefão.
+- Quadro de **HP/MP**, barra de XP e foto com moldura na batalha.
+
+### Classes, missões e progressão
+- **6 classes** (Domador, Ladino, Cavaleiro, Guarda-Florestal, Mago, Sacerdote), cada uma com **2 árvores de habilidade**.
+- **Missões guiadas com auto-roteamento**: clique na missão e o personagem anda sozinho até o ❗.
+- **Nível do personagem até 200**, com barra de XP no HUD, na ficha e na batalha.
+- **Sistema de títulos upável até o nível 200**, com barra de XP adicional dourada, bônus real por nível e título acima do nome.
+- Atributos **INT / RES / FOR / AGI**, guildas, ranking, evento diário com bônus e **Arena PvP** com modos Paz / Justiça / Mal / Guilda / Grupo.
+- **Drop HARD por raridade** — nada de drop 100%: XP, NP, itens e gemas com chance, para o jogo ser mais difícil e recompensador.
+
+### Coleção: skins, sets, montarias e equipe
+- **24 skins** com sprite próprio cada uma — arquétipos anime originais, casacos estilosos e caçador sombrio. Equipar troca o personagem inteiro, na cidade e na batalha.
+- **Só SETS, sem equipamento solto**: 8 conjuntos completos do mais fraco ao melhor (Aprendiz Estrela → Rei Pastel Supremo), com filtro fraco→melhor. Um clique em **"Equipar tudo"** equipa as 7 peças de uma vez, com bônus de conjunto, aura própria e arma na mão. Aprimoramento **+10** e **soquetes com gemas** na forja.
+- **21 montarias** — dark, elementais, fofas, épicas e clássicas, com filtro por estilo. O personagem senta certinho na sela com qualquer skin, com animação de galope e upgrade nos níveis 15/30/45.
+- **8 criaturas de equipe** originais — Raposa de Nove Caudas, Lobo da Sombra, Dragão de Gelo, Gato Demônio, Fênix, Cavaleiro Negro, Ceifadora e Serpente do Raio — equipáveis, upáveis com NP e com skins próprias (Sombria, Dourada, Gelo, Fogo, Sakura). Batalha com **3 jogáveis em posições separadas**.
+- **Pet domável** a partir do nível 10, com atributos, habilidades e morfar; **asas** colecionáveis.
+- **Mochila 🎒** para escolher equipamentos e itens, aba de companheiros para equipar/desequipar e abas separadas e limpas para skins, sets, montarias e equipe.
+- Moeda **NP (Neropod)** e **Painel MOD** do dono: tudo liberado para testar — nível máximo, recursos, skins, sets, montarias e criaturas. O MOD só adiciona, nunca apaga progresso.
+- **Trilha sonora** anime-dark sintetizada no jogo, com botão 🔊 SOM.
+
+---
 
 ## 🕹️ Como jogar (resumo)
 
-1. Escolha sua classe e ande pela **Cidade das Sombras** com o joystick (ou WASD/setas); aproxime-se dos pontos de interação para abrir ferreiro, skins, guilda, Legião e portal.
-2. Abra **Dungeons**, escolha portal, arena e modo — e lute: ataque, dash, launcher/juggle, troca de arma, esquiva perfeita e ultimate quando carregar.
-3. Vença para ganhar XP, **NP** e **drop 100%**; tente vincular a sombra do chefão para a Legião.
-4. Equipe peças na aba **Equipamentos** e veja a forma do Nero mudar em 3D; complete conjuntos para o bônus.
-5. Suba de nível/rank, distribua atributos no **Núcleo**, cumpra missões diárias e entre numa **guilda**.
+1. Entre, escolha o **servidor** e **crie seu personagem** (nome, classe, visual e foto/moldura).
+2. Ande pelo mapa com o joystick ou tocando no chão; fale com NPCs e siga as **missões guiadas**.
+3. Clique num **monstro ou no BOSS 👑** para batalhar: ataque manualmente, use skills e aperte **Equipe** para os companheiros investirem.
+4. Entre nos **portais de dungeon** do mapa (ou pelo seletor) e escolha onde lutar.
+5. Colete **skins, sets, montarias e criaturas**; equipe um set inteiro num clique e aprimore na forja.
+6. Upe até o **nível 200**, evolua seu **título**, entre numa **guilda** e dispute a **Arena**.
 
 Regras completas em **[docs/MECANICAS.md](docs/MECANICAS.md)**.
 
 ## ▶️ Como executar
 
-O God Nero foi construído como um **Space do Muse** (TypeScript): cliente React + three.js e ações do servidor rodam no runtime de Spaces do Muse, que fornece `@hatch/space-sdk`, o banco SQLite do progresso e o build.
+O God Nero foi construído como um **Space do Muse** (TypeScript): cliente React e ações do servidor rodam no runtime de Spaces do Muse, que fornece `@hatch/space-sdk`, o banco SQLite do progresso e o build.
 
 **Dentro do Muse (forma oficial):** abra o Space **God Nero** e jogue, com progresso salvo na conta.
 
-**A partir deste repositório (desenvolvimento):** pré-requisitos [Bun](https://bun.sh) 1.3+ e acesso ao runtime de Spaces do Muse (o `@hatch/space-sdk` é interno, referenciado em `package.json` como `file:/opt/hatch/...`; o restante — React, three, Drizzle, Zod — é npm público).
+**A partir deste repositório (desenvolvimento):** pré-requisitos [Bun](https://bun.sh) 1.3+ e acesso ao runtime de Spaces do Muse (o `@hatch/space-sdk` é interno, referenciado em `package.json` como `file:/opt/hatch/...`; o restante — React, Drizzle, Zod — é npm público).
 
 ```bash
 git clone https://github.com/Nayton-W/Nero-Onilne.git
@@ -57,7 +78,9 @@ bun run typecheck   # cliente + servidor
 bun run build       # gera client/dist e server/dist
 ```
 
-> ⚠️ Fora do runtime do Muse, o `bun install` não resolve o `@hatch/space-sdk` (não é publicado no npm). Para rodar standalone num fork, substitua essa camada: o cliente chama o servidor só por `client/src/api.ts` (ações `getGame`/`saveGame`/`resetGame`) e o servidor persiste um único JSON de progresso (`server/src/actions.ts` + `schema.ts`). Trocar essas pontas por um backend próprio ou `localStorage` mantém o jogo funcionando. Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+> ⚠️ Fora do runtime do Muse, o `bun install` não resolve o `@hatch/space-sdk` (não é publicado no npm). Para rodar standalone num fork, substitua essa camada: o cliente chama o servidor só por `client/src/api.ts` (ações de leitura/escrita do progresso) e o servidor persiste o estado do jogo em SQLite (`server/src/actions.ts` + `schema.ts`). Trocar essas pontas por um backend próprio ou `localStorage` mantém o jogo funcionando. Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+>
+> ℹ️ Este repositório guarda o código-fonte e a documentação do projeto. Artes binárias (`.webp`) podem ficar fora do snapshot de texto e ser enviadas manualmente pela interface do GitHub.
 
 ## 🍴 Como dar fork
 
@@ -66,7 +89,7 @@ bun run build       # gera client/dist e server/dist
 3. Altere (dicas em [docs/ARQUITETURA.md](docs/ARQUITETURA.md)), commite e suba: `git push origin minha-melhoria`
 4. Abra um **Pull Request** para a `main` do repositório original.
 
-Ideias: novos portais/chefões, equipamentos e conjuntos (catálogos em `client/src/App.tsx`), novas formas 3D (`client/src/Arena3D.tsx`), balanceamento, tradução ou o backend standalone.
+Ideias: novos mapas, monstros e chefões, skins, sets, montarias, criaturas, balanceamento, tradução ou o backend standalone/multiplayer.
 
 ## 🗂️ Estrutura
 
@@ -78,30 +101,14 @@ Ideias: novos portais/chefões, equipamentos e conjuntos (catálogos em `client/
 ├── tsconfig.base.json
 ├── docs/
 │   ├── MECANICAS.md           # regras e sistemas
-│   ├── ARQUITETURA.md         # código, save e como mexer
-│   └── preview.webp           # prévia (portal roxo)
-├── client/
-│   ├── index.html             # entrada pt-BR, viewport mobile
-│   ├── build.mjs              # build do cliente via SDK
-│   ├── tsconfig.json
+│   └── ARQUITETURA.md         # como o código se organiza
+├── client/                    # cliente React (jogo)
 │   └── src/
-│       ├── App.tsx            # jogo: telas, catálogos (classes, 12 portais,
-│       │                      #   6 arenas, 4 modos, 43 equipamentos, guildas),
-│       │                      #   Núcleo, Legião, MOD, NP e regras
-│       ├── Arena3D.tsx        # three.js: Cidade das Sombras andável, Nero 3D,
-│       │                      #   equipamentos no corpo, chefões, hack and slash
-│       ├── api.ts             # cliente tipado das ações do servidor
-│       ├── main.tsx           # bootstrap React
-│       ├── theme.css          # tema dark roxo/ciano + animações
-│       └── assets/            # artes de cenário/retrato (.webp)
-├── server/
-│   ├── tsconfig.json
+├── server/                    # ações do servidor (progresso)
 │   └── src/
-│       ├── actions.ts         # getGame/saveGame/resetGame + schema do save (Zod)
-│       └── schema.ts          # tabela game_state (Drizzle/SQLite)
-└── drizzle/                   # migrações SQL do banco do progresso
+└── drizzle/                   # migrações do banco (SQLite)
 ```
 
-## 🔒 O que NÃO vai pro Git
+## 👑 Créditos
 
-Progresso salvo (`app.db*`, `*.db`, `blobs/`), segredos (`.env*`, chaves), `node_modules/`, builds (`client/dist`, `server/dist`, `.space-build*/`) e auditorias — tudo coberto pelo `.gitignore`. Este pacote contém só código-fonte, artes e docs.
+Criado por **Nayton** ([@Nayton-W](https://github.com/Nayton-W)), com direção de arte, sistemas e balanceamento definidos por ele — evolução constante, versão a versão. 🔥
