@@ -10,6 +10,17 @@ Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 
 ## 🌸 O jogo hoje (betinha)
 
+### 🚀 Atualização v4.0 — História, gacha e mundo vivo
+- **História em 6 capítulos**: campanha com missões encadeadas e cutscenes simples, do despertar na Cidade Pastel ao confronto final — cada capítulo libera mapas, chefes e recompensas.
+- **Evento diário + ranking**: evento rotativo todo dia com bônus e **ranking de jogadores** para disputar posição.
+- **Loja / gacha**: invocações de **skins e montarias** com raridades, para colecionar os visuais mais raros.
+- **Tutorial inicial guiado**: primeiros passos acompanhados, ensinando andar, batalhar, equipar set e usar a equipe.
+- **Sons e música por mapa**: efeitos de ataque/skill e trilha própria de cada mapa, com botão 🔊 SOM.
+- **Login premium**: tela de entrada remodelada, mais bonita e limpa, com seleção de servidor e personagens.
+- **NPCs com diálogo e presente**: converse com os NPCs, receba dicas da história e presentes.
+- **Mapa expandido com câmera**: mapas maiores, câmera que acompanha o personagem e visual clean — só **clicar no chão para andar** (sem direcional), poucos personagens na tela e nada poluído.
+
+
 ### 🔥 Atualização autoagente de remodelamento
 - **Chefes insanos em 3 fases**: cada chefão muda de comportamento ao longo da luta, exigindo leitura do padrão, defesa na hora certa e uso de skills/equipe — nada de só apertar ataque.
 - **PvP insano**: Arena mais intensa e disputada, com os modos Paz / Justiça / Mal / Guilda / Grupo e rivais mais agressivos.
@@ -27,8 +38,8 @@ Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 - Abre **direto no mapa, em tela cheia, sem lobby** e com HUD limpa.
 - **5 mapas andáveis** com seletor de viagem: Cidade Pastel, Capital Sombria (dark), Reino de Gelo, Reino de Fogo e Floresta Sombria — cada um com clima, NPCs e monstros próprios.
 - Mapa dinâmico: parallax, dia/noite, NPCs passeando no chão, monstros que perseguem e marcador de destino.
-- Cada mapa tem **9 monstros clicáveis + 1 BOSS 👑** maior e mais forte, com nome, nível e HP próprios. Clicou no monstro, lutou contra ele. Os **chefes lutam em 3 fases**, mudando o padrão conforme o HP cai.
-- Movimentação lisa: joystick multi-toque com diagonal ou tocar/arrastar no chão — pés no chão, sombra de contato, sem flutuar, travar ou teleportar.
+- Mapas **clean e expandidos**: poucos monstros/NPCs bem espaçados na tela + **1 BOSS 👑** maior e mais forte, com nome, nível e HP próprios. Clicou no monstro, lutou contra ele. Os **chefes lutam em 3 fases**, mudando o padrão conforme o HP cai. O elenco completo aparece nas dungeons e batalhas.
+- Movimentação lisa: **clicar/tocar no chão para andar** (sem direcional/joystick), com câmera acompanhando no mapa expandido — pés no chão, sombra de contato, sem flutuar, travar ou teleportar.
 - **Portais de dungeon físicos no mapa** + seletor para **escolher onde entrar**, com dungeons em grupo.
 
 ### Batalha manual estilo Dungeon Hunter
@@ -60,11 +71,11 @@ Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 ## 🕹️ Como jogar (resumo)
 
 1. Entre, escolha o **servidor** e **crie seu personagem** (nome, classe, visual e foto/moldura).
-2. Ande pelo mapa com o joystick ou tocando no chão; fale com NPCs e siga as **missões guiadas**.
+2. Ande pelo mapa **clicando no chão**; fale com NPCs (diálogo e presente), siga o **tutorial** e os **6 capítulos da história**.
 3. Clique num **monstro ou no BOSS 👑** para batalhar: ataque manualmente, use skills e aperte **Equipe** para os companheiros investirem.
 4. Entre nos **portais de dungeon** do mapa (ou pelo seletor) e escolha onde lutar.
 5. Colete **skins, sets, montarias e criaturas**; equipe um set inteiro num clique e aprimore na forja.
-6. Upe até o **nível 200**, evolua seu **título**, entre numa **guilda** e dispute a **Arena**.
+6. Upe até o **nível 200**, evolua seu **título**, entre numa **guilda**, dispute a **Arena**, o **evento diário** e o **ranking** — e tente a sorte no **gacha** de skins/montarias.
 
 Regras completas em **[docs/MECANICAS.md](docs/MECANICAS.md)**.
 
