@@ -10,6 +10,14 @@ Repositório: **https://github.com/Nayton-W/Nero-Onilne**
 
 ## 🌸 O jogo hoje (betinha)
 
+### 🧹 Atualização v4.1 — Auditoria do time (método Nayton)
+- **Cidade limpa no celular**: só os jogadores mais perto com placa curta, multidão espalhada, HUD em 1 linha com chips recolhíveis, navegação legível, minimapa menor sem sobrepor DUNGEONS e letreiros sem cortar.
+- **Pés no chão**: sombra de contato, animação sem pulo que levante o sprite; companheiros sem cair sobre prédio/NPC/monstro.
+- **Set de verdade no corpo**: armadura + elmo tintados pelo conjunto, além de arma na mão, asas e aura; batalha começa com a arma do set equipado.
+- **Seu nome no jogo**: nome do personagem criado nas placas da cidade e no HUD de batalha.
+- **Mais leve e seguro**: menos re-render/blur/partículas, aviso se o save falhar (Salvar de novo) e login mobile com ENTRAR visível sem rolar.
+- Preservados: batalha 100% manual, chefes 3 fases, PvP, 9 mundos × 7 dungeons + boss, nível/título até 200, save isolado e painel MOD.
+
 ### 🚀 Atualização v4.0 — História, gacha e mundo vivo
 - **História em 6 capítulos**: campanha com missões encadeadas e cutscenes simples, do despertar na Cidade Pastel ao confronto final — cada capítulo libera mapas, chefes e recompensas.
 - **Evento diário + ranking**: evento rotativo todo dia com bônus e **ranking de jogadores** para disputar posição.
