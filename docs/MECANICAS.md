@@ -36,3 +36,6 @@ Universo chibi original do Nayton. Só inspiração nas mecânicas de MMORPGs ch
 - 8 criaturas de equipe upáveis com skins próprias; pet domável nv.10; asas.
 - **Loja/gacha** de skins e montarias com raridades.
 - Mochila, abas limpas de skins/sets/montarias/companheiros, moeda NP e Painel MOD (só adiciona).
+
+## v4.1 — Auditoria do time (2027-01-02)
+Cidade mobile limpa (placas só de perto, HUD 1 linha + chips recolhíveis, sem sobreposição), pés/sombra no chão, set visível no corpo (armadura+elmo+arma+asas+aura), arma inicial da batalha = arma do set, nome do personagem nas placas/HUD, performance otimizada e aviso de falha de save. Batalha 100% manual; chefes 3 fases e PvP insano mantidos.
